@@ -30,6 +30,12 @@ uv.workspace(
 
 uv.repo(
     name = "marin_all",
+    dependency_groups = [
+        "default",
+        "optional:reasoning-gym",
+        "optional:lm-eval",
+        "group:docs",
+    ],
     projects = ["*"],
     workspace = "marin",
 )
@@ -39,59 +45,6 @@ uv.repo(
     dependency_groups = [
         "default",
         "optional:cpu",
-    ],
-    projects = ["marin-core"],
-    workspace = "marin",
-)
-
-uv.repo(
-    name = "marin_core_gpu",
-    dependency_groups = [
-        "default",
-        "optional:gpu",
-    ],
-    projects = ["marin-core"],
-    workspace = "marin",
-)
-
-uv.repo(
-    name = "marin_core_tpu",
-    dependency_groups = [
-        "default",
-        "optional:tpu",
-    ],
-    projects = ["marin-core"],
-    workspace = "marin",
-)
-
-uv.repo(
-    name = "marin_levanter_gpu",
-    dependency_groups = [
-        "default",
-        "optional:gpu",
-    ],
-    projects = ["marin-levanter"],
-    workspace = "marin",
-)
-
-uv.repo(
-    name = "marin_root_pipeline",
-    dependency_groups = [
-        "default",
-        "optional:pipeline",
-    ],
-    projects = ["marin-root"],
-    workspace = "marin",
-)
-
-uv.repo(
-    name = "marin_core_variants",
-    dependency_groups = [
-        "default",
-        "optional:cpu",
-        "optional:gpu",
-        "optional:tpu",
-        "optional:rocm",
     ],
     projects = ["marin-core"],
     workspace = "marin",
@@ -124,16 +77,6 @@ uv.repo(
 )
 
 uv.repo(
-    name = "skyrl_cuda",
-    dependency_groups = [
-        "default",
-        "optional:cuda",
-    ],
-    projects = ["marinskyrl"],
-    workspace = "skyrl",
-)
-
-uv.repo(
     name = "skyrl_variants",
     dependency_groups = [
         "default",
@@ -149,13 +92,7 @@ use_repo(
     uv,
     "marin_all",
     "marin_core_cpu",
-    "marin_core_gpu",
-    "marin_core_tpu",
-    "marin_core_variants",
     "marin_iris_test",
-    "marin_levanter_gpu",
-    "marin_root_pipeline",
     "skyrl_cpu",
-    "skyrl_cuda",
     "skyrl_variants",
 )

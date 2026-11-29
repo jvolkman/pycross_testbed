@@ -9,7 +9,7 @@ on:
         default: "main"
         type: string
       repos:
-        description: "Space-separated repo names (leave empty for all passing repos, or 'all' for all 11)"
+        description: "Space-separated repo names (leave empty for all passing repos, or 'all' for all repos)"
         required: false
         default: ""
         type: string

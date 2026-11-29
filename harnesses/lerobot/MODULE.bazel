@@ -33,7 +33,7 @@ uv.repo(
 )
 uv.repo(
     name = "lerobot_ml",
-    dependency_groups = ["default", "optional:transformers-dep", "optional:lancedb", "optional:dataset"],
+    dependency_groups = ["default", "optional:transformers-dep", "optional:lancedb", "optional:lancedb-convert", "optional:dataset"],
     projects = ["lerobot"],
     workspace = "lerobot",
 )

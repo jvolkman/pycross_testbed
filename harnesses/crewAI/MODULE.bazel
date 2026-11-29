@@ -26,11 +26,6 @@ uv.workspace(
     lock_file = "//:uv.lock",
 )
 uv.repo(
-    name = "crewai_core",
-    projects = ["crewai-core"],
-    workspace = "crewai",
-)
-uv.repo(
     name = "crewai_main",
     projects = ["crewai"],
     workspace = "crewai",
@@ -42,7 +37,14 @@ uv.repo(
 )
 uv.repo(
     name = "crewai_all",
+    dependency_groups = [
+        "default",
+        "optional:xml",
+        "optional:docling",
+        "optional:watson",
+        "optional:composio-core",
+    ],
     projects = ["*"],
     workspace = "crewai",
 )
-use_repo(uv, "crewai_all", "crewai_core", "crewai_main", "crewai_tools")
+use_repo(uv, "crewai_all", "crewai_main", "crewai_tools")

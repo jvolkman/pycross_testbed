@@ -8,7 +8,19 @@
       "format": "uv",
       "python": "3.14",
       "status": "passing",
-      "notes": "1,009 pkgs, 143 members, 16 google.* hybrid namespaces, conflict variants, 18 sdist-only pkgs (15/18 build; 3 need system krb5/openldap headers), 40 upstream pytest tests"
+      "extra_tests": [
+        [
+          "//:smoke_ai_variants_test",
+          "--@airflow_common_ai_variants//_variants=extra_openai",
+          "--test_env=EXPECT_OPENAI=3.46.0"
+        ],
+        [
+          "//:smoke_ai_variants_test",
+          "--@airflow_common_ai_variants//_variants=extra_llamaindex",
+          "--test_env=EXPECT_OPENAI=2.54.0"
+        ]
+      ],
+      "notes": "1,009 pkgs, 143 members, 16 google.* hybrid namespaces, live openai 3.46.0 <-> 2.54.0 variant switch, 15/18 sdist-only pkgs built (3 need system krb5/openldap headers), 40 upstream pytest tests"
     },
     {
       "name": "marin",
@@ -17,7 +29,21 @@
       "format": "uv",
       "python": "3.12",
       "status": "passing",
-      "notes": "616 Marin + 492 SkyRL pkgs, 26 overlapping conflict sets, 6 registries, 8/8 PyPI sdists (incl. C-ext pycosat & .zip word2number), 206 upstream pytest tests"
+      "extra_tests": [
+        [
+          "//:smoke_skyrl_variants_test",
+          "--@skyrl_variants//_variants=extra_cpu",
+          "--test_env=EXPECT=cpu",
+          "--test_env=EXPECT_TORCH=+cpu"
+        ],
+        [
+          "//:smoke_skyrl_variants_test",
+          "--@skyrl_variants//_variants=extra_cuda",
+          "--test_env=EXPECT=cuda",
+          "--test_env=EXPECT_TORCH=+cu132"
+        ]
+      ],
+      "notes": "616 Marin + 492 SkyRL pkgs, 26 overlapping conflict sets, 6 registries, 8/8 Marin PyPI sdists (incl. C-ext pycosat & .zip word2number) + 5 SkyRL sdists, live SkyRL torch +cpu <-> +cu132 switch, 206 upstream pytest tests"
     },
     {
       "name": "posthog",
@@ -29,16 +55,18 @@
       "extra_tests": [
         [
           "//:smoke_variants_switch_test",
-          "--@posthog_variants//_variants=sentiment",
-          "--test_env=EXPECT=sentiment"
+          "--@posthog_variants//_variants=group_sentiment",
+          "--test_env=EXPECT=sentiment",
+          "--test_env=EXPECT_TORCH_CPU=0"
         ],
         [
           "//:smoke_variants_switch_test",
-          "--@posthog_variants//_variants=inbox-ranking",
-          "--test_env=EXPECT=inbox-ranking"
+          "--@posthog_variants//_variants=group_inbox-ranking",
+          "--test_env=EXPECT=inbox-ranking",
+          "--test_env=EXPECT_TORCH_CPU=1"
         ]
       ],
-      "notes": "Python 3.14 end-to-end, 627 pkgs, dep-group conflict [sentiment, inbox-ranking], 2 git+https:// deps, 194-pin all_requirements"
+      "notes": "Python 3.14 end-to-end, 627 pkgs, 457-dist core venv, 4/5 sdists built (incl. git+https:// infi.clickhouse_orm), live torch +cu128 <-> +cpu switch across group_sentiment / group_inbox-ranking"
     },
     {
       "name": "pydantic-ai",
@@ -65,7 +93,7 @@
       "format": "poetry",
       "python": "3.14",
       "status": "passing",
-      "notes": "Poetry 2.1 (255 pkgs, 5 groups, 2 local directory pkgs); 3 setuptools sdists lack setuptools in lockfile"
+      "notes": "Poetry 2.1 (255 pkgs, 5 groups, 2 local directory pkgs); 127-dist main & 163-dist dev all_requirements venvs excluding 3 pins whose sdists lack locked setuptools"
     },
     {
       "name": "pdm",
@@ -74,7 +102,7 @@
       "format": "pdm",
       "python": "3.14",
       "status": "passing",
-      "notes": "Standalone PDM 4.5.1 (101 pkgs, 8 groups, 246+ upstream pytest tests); standalone lock auto-discovery (no explicit projects)"
+      "notes": "Standalone PDM 4.5.1 (101 pkgs, 8 groups, 120 upstream pytest tests); standalone lock auto-discovery (no explicit projects)"
     },
     {
       "name": "pipenv",
@@ -89,7 +117,7 @@
           "to": "standalone_pylock/pylock.toml"
         }
       ],
-      "notes": "PEP 751 pylock.toml (85 pkgs, 1 sdist atomicwrites); tests default isolation and group:dev on both sibling pyproject.toml and standalone pylock.toml"
+      "notes": "PEP 751 pylock.toml (85 pkgs, 1 win32-only sdist atomicwrites); tests default isolation (19 dists) and group:dev (83 dists) on both sibling pyproject.toml and standalone pylock.toml"
     },
     {
       "name": "lerobot",
@@ -98,7 +126,7 @@
       "format": "uv",
       "python": "3.13",
       "status": "passing",
-      "notes": "342 pkgs, 87 optional extras, PyTorch CPU index, third-party plugin depending on root editable (lerobot-lancedb -> lerobot)"
+      "notes": "342 pkgs, 87 optional extras parsed, 4 extras built in lerobot_ml (93 dists) incl. third-party plugin depending on root editable (lerobot-lancedb -> lerobot), torch 2.15.0+cu132 tensor math"
     },
     {
       "name": "litellm",
@@ -107,7 +135,7 @@
       "format": "uv",
       "python": "3.14",
       "status": "passing",
-      "notes": "479 pkgs, 4 members, underscore extra (optional:extra_proxy), third-party plugin depending on root editable (semantic-router -> litellm)"
+      "notes": "479 pkgs, 4 members (core/proxy/all), underscore extra (optional:extra_proxy), C++ sdist ml_dtypes built on Py 3.14, root-editable cycle (semantic-router -> litellm, <3.14) parsed"
     },
     {
       "name": "poetry",
@@ -150,7 +178,23 @@
         [
           "//:smoke_variants_test",
           "--@verl_variants//_variants=extra_cpu",
-          "--test_env=EXPECT=cpu"
+          "--test_env=EXPECT=cpu",
+          "--test_env=EXPECT_TORCH=+cpu",
+          "--test_env=EXPECT_FASTAPI=0.137."
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@verl_variants//_variants=extra_native-cu130torch213",
+          "--test_env=EXPECT=cu130torch213",
+          "--test_env=EXPECT_TORCH=+cu130",
+          "--test_env=EXPECT_FASTAPI=absent"
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@verl_variants//_variants=extra_vllm",
+          "--test_env=EXPECT=vllm",
+          "--test_env=EXPECT_TORCH=2.14.0+cu130",
+          "--test_env=EXPECT_FASTAPI=0.136."
         ]
       ],
       "notes": "3.24 MB uv.lock, 392 pkgs, 30 forked pkgs (incl. same-version multi-source forks), 6 overlapping 2-way+3-way extra conflicts across 4 indexes"
@@ -166,7 +210,23 @@
         [
           "//:smoke_variants_test",
           "--@art_variants//_variants=extra_tinker",
-          "--test_env=EXPECT=tinker"
+          "--test_env=EXPECT=tinker",
+          "--test_env=EXPECT_TORCH=2.11.0",
+          "--test_env=EXPECT_TRANSFORMERS=5.2."
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@art_variants//_variants=extra_distributed",
+          "--test_env=EXPECT=distributed",
+          "--test_env=EXPECT_TORCH=2.11.0+cu128",
+          "--test_env=EXPECT_TRANSFORMERS=5.12."
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@art_variants//_variants=extra_distributed-cu130",
+          "--test_env=EXPECT=distributed-cu130",
+          "--test_env=EXPECT_TORCH=2.11.0+cu130",
+          "--test_env=EXPECT_TRANSFORMERS=5.12."
         ]
       ],
       "notes": "1.66 MB uv.lock, 393 pkgs, 15 overlapping pairwise extra conflicts across 7 extras + 2 CUDA indexes"
@@ -205,12 +265,14 @@
         [
           "//:smoke_variants_test",
           "--@warp_variants//_variants=extra_torch-cu12",
-          "--test_env=EXPECT=torch-cu12"
+          "--test_env=EXPECT=torch-cu12",
+          "--test_env=EXPECT_TORCH=+cu126"
         ],
         [
           "//:smoke_variants_test",
           "--@warp_variants//_variants=extra_torch-cu13,group_tests-cu13",
-          "--test_env=EXPECT=torch-cu13+tests-cu13"
+          "--test_env=EXPECT=torch-cu13+tests-cu13",
+          "--test_env=EXPECT_TORCH=+cu130"
         ]
       ],
       "notes": "656 KB uv.lock, 134 pkgs, 15 forked pkgs, 3 overlapping mixed extra+group conflicts + 2 CUDA indexes"
@@ -255,12 +317,20 @@
         [
           "//:dp_variants_switch_test",
           "--@dp_variants//_variants=group_dj52,group_psycopg3",
-          "--test_env=EXPECT_DJANGO=5.2."
+          "--test_env=EXPECT_DJANGO=5.2.",
+          "--test_env=EXPECT_PSYCOPG=present"
         ],
         [
           "//:dp_variants_switch_test",
           "--@dp_variants//_variants=group_dj61,group_psycopg3",
-          "--test_env=EXPECT_DJANGO=6.1."
+          "--test_env=EXPECT_DJANGO=6.1.",
+          "--test_env=EXPECT_PSYCOPG=present"
+        ],
+        [
+          "//:dp_variants_switch_test",
+          "--@dp_variants//_variants=group_dj52,group_psycopg2",
+          "--test_env=EXPECT_DJANGO=5.2.",
+          "--test_env=EXPECT_PSYCOPG=absent"
         ]
       ],
       "notes": "495 KB uv.lock, 131 pkgs, 3 independent orthogonal 2-way group conflict axes (dj52/dj61 x mysqlclient14/2x x psycopg2/3)"
@@ -277,22 +347,25 @@
           "//:smoke_variants_test",
           "--@nemo_variants//_variants=extra_vllm",
           "--test_env=EXPECT=vllm",
-          "--test_env=EXPECT_NUMPY=2.4."
+          "--test_env=EXPECT_TORCH=2.14.0",
+          "--test_env=EXPECT_SETUPTOOLS=80.10."
         ],
         [
           "//:smoke_variants_test",
           "--@nemo_variants//_variants=extra_cu12",
           "--test_env=EXPECT=cu12",
-          "--test_env=EXPECT_NUMPY=2.4."
+          "--test_env=EXPECT_TORCH=2.11.0+cu129",
+          "--test_env=EXPECT_SETUPTOOLS=81.0."
         ],
         [
           "//:smoke_variants_test",
           "--@nemo_variants//_variants=extra_cu13",
           "--test_env=EXPECT=cu13",
-          "--test_env=EXPECT_NUMPY=2.4."
+          "--test_env=EXPECT_TORCH=2.12.0+cu132",
+          "--test_env=EXPECT_SETUPTOOLS=81.0."
         ]
       ],
-      "notes": "2.41 MB uv.lock, 420 pkgs, 35 forked pkgs (5-way torch fork), 5 overlapping 2-way+3-way extra conflicts across 4 indexes, live numpy 2.2.6 <-> 2.4.4 variant switch"
+      "notes": "2.41 MB uv.lock, 420 pkgs, 35 forked pkgs (5-way torch fork), 5 overlapping 2-way+3-way extra conflicts across 4 indexes, live 3-way torch (2.14.0 / 2.11.0+cu129 / 2.12.0+cu132) + setuptools (80.10.2 <-> 81.0.0) switches"
     }
   ]
 }

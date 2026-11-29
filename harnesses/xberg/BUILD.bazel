@@ -1,13 +1,13 @@
 load("@rules_python//python:defs.bzl", "py_test")
-load("@xberg_core//:requirements.bzl", core_reqs = "all_requirements")
+load("@xberg_dev//:requirements.bzl", dev_reqs = "all_requirements")
 load("@xberg_bench_markitdown//:requirements.bzl", markitdown_reqs = "all_requirements")
 load("@xberg_bench_pymupdf4llm//:requirements.bzl", pymupdf_reqs = "all_requirements")
 
 py_test(
-    name = "all_deps_xberg_core_test",
+    name = "all_deps_xberg_dev_test",
     srcs = ["smoke_core_test.py"],
     main = "smoke_core_test.py",
-    deps = core_reqs,
+    deps = dev_reqs,
 )
 
 py_test(

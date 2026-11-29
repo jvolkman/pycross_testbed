@@ -32,7 +32,7 @@ uv.repo(
 )
 uv.repo(
     name = "pydantic_ai_root",
-    dependency_groups = ["default", "group:dev;testonly"],
+    dependency_groups = ["default", "group:dev;testonly", "group:coverage;testonly"],
     projects = ["pydantic-ai"],
     workspace = "pydantic_ai",
 )

@@ -30,6 +30,12 @@ uv.workspace(
 
 uv.repo(
     name = "airflow_all",
+    dependency_groups = [
+        "default",
+        "optional:apache-atlas",
+        "optional:google",
+        "optional:pyspark",
+    ],
     projects = ["*"],
     workspace = "airflow",
 )

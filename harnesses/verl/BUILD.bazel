@@ -22,7 +22,8 @@ py_test(
     srcs = ["smoke_variants_test.py"],
     main = "smoke_variants_test.py",
     deps = [
-        "@verl_variants//numpy",
+        "@verl_variants//fastapi:maybe",
+        "@verl_variants//numpy:maybe",
         "@verl_variants//torch",
     ],
 )

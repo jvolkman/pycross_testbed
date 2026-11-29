@@ -15,3 +15,16 @@ py_test(
     main = "smoke_test.py",
     deps = main_reqs + tools_reqs,
 )
+
+py_test(
+    name = "smoke_sdists_test",
+    size = "large",
+    srcs = ["smoke_sdists_test.py"],
+    main = "smoke_sdists_test.py",
+    deps = [
+        "@crewai_all//composio_core",
+        "@crewai_all//docling",
+        "@crewai_all//ibm_watsonx_ai",
+        "@crewai_all//unstructured",
+    ],
+)

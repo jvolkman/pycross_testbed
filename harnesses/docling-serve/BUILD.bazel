@@ -18,5 +18,6 @@ py_test(
         "@docling_variants//pydantic",
         "@docling_variants//httpx",
         "@docling_variants//docling_core",
+        "@docling_variants//torch",
     ],
 )

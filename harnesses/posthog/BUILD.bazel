@@ -27,16 +27,31 @@ py_test(
     name = "smoke_sentiment_test",
     srcs = ["smoke_variant_test.py"],
     main = "smoke_variant_test.py",
-    env = {"POSTHOG_VARIANT": "sentiment"},
-    deps = ["@posthog_sentiment//django", "@posthog_sentiment//pydantic"],
+    env = {
+        "POSTHOG_VARIANT": "sentiment",
+        "EXPECT_TORCH_CPU": "0",
+    },
+    deps = [
+        "@posthog_sentiment//django",
+        "@posthog_sentiment//pydantic",
+        "@posthog_sentiment//torch",
+    ],
 )
 
 py_test(
     name = "smoke_inbox_test",
     srcs = ["smoke_variant_test.py"],
     main = "smoke_variant_test.py",
-    env = {"POSTHOG_VARIANT": "inbox-ranking"},
-    deps = ["@posthog_inbox//django", "@posthog_inbox//pydantic"],
+    env = {
+        "POSTHOG_VARIANT": "inbox-ranking",
+        "EXPECT_TORCH_CPU": "1",
+    },
+    deps = [
+        "@posthog_inbox//django",
+        "@posthog_inbox//pydantic",
+        "@posthog_inbox//torch",
+        "@posthog_inbox//onnxruntime",
+    ],
 )
 
 py_test(
@@ -47,8 +62,26 @@ py_test(
 )
 
 py_test(
+    name = "smoke_dev_sdists_test",
+    srcs = ["smoke_dev_git_sdists_test.py"],
+    main = "smoke_dev_git_sdists_test.py",
+    deps = [
+        "@posthog_dev//flameprof",
+        "@posthog_dev//infi_clickhouse_orm",
+        "@posthog_core//bingads",
+        "@posthog_core//lzstring",
+    ],
+)
+
+py_test(
     name = "smoke_variants_switch_test",
+    tags = ["manual"],
     srcs = ["smoke_variants_switch.py"],
     main = "smoke_variants_switch.py",
-    deps = ["@posthog_variants//django", "@posthog_variants//pydantic"],
+    deps = [
+        "@posthog_variants//django",
+        "@posthog_variants//pydantic",
+        "@posthog_variants//torch",
+        "@posthog_variants//onnxruntime",
+    ],
 )

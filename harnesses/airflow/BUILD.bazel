@@ -22,9 +22,31 @@ py_test(
 
 py_test(
     name = "smoke_sdist_test",
+    size = "large",
     srcs = ["smoke_sdist_test.py"],
     deps = [
+        "@airflow_all//alibabacloud_adb20211201",
+        "@airflow_all//alibabacloud_tea_openapi",
+        "@airflow_all//apache_beam:[gcp]",
+        "@airflow_all//atlasclient",
         "@airflow_all//hdfs:[]",
+        "@airflow_all//impyla",
+        "@airflow_all//kylinpy",
+        "@airflow_all//pydruid",
+        "@airflow_all//pyhive",
+        "@airflow_all//pyspark",
+        "@airflow_all//pyspark_client",
+        "@airflow_all//pytest_timeouts",
+    ],
+)
+
+py_test(
+    name = "smoke_ai_variants_test",
+    tags = ["manual"],
+    srcs = ["smoke_ai_variants_test.py"],
+    deps = [
+        "@airflow_common_ai_variants//llama_index_llms_openai:maybe",
+        "@airflow_common_ai_variants//openai:maybe",
     ],
 )
 

@@ -23,5 +23,8 @@ py_test(
     tags = ["manual"],
     srcs = ["check_django.py"],
     main = "check_django.py",
-    deps = ["@dp_variants//django"],
+    deps = [
+        "@dp_variants//django",
+        "@dp_variants//psycopg:maybe",
+    ],
 )

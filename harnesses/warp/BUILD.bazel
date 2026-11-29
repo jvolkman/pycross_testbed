@@ -24,5 +24,6 @@ py_test(
     deps = [
         "@warp_variants//numpy",
         "@warp_variants//psutil",
+        "@warp_variants//torch",
     ],
 )

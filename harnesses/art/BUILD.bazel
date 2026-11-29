@@ -18,11 +18,13 @@ py_test(
 
 py_test(
     name = "smoke_variants_test",
+    tags = ["manual"],
     srcs = ["smoke_variants_test.py"],
     main = "smoke_variants_test.py",
     deps = [
         "@art_variants//openai",
         "@art_variants//pydantic",
-        "@art_variants//requests",
+        "@art_variants//torch",
+        "@art_variants//transformers",
     ],
 )

@@ -26,9 +26,9 @@ uv.workspace(
     lock_file = "//:uv.lock",
 )
 uv.repo(
-    name = "xberg_core",
-    dependency_groups = ["default"],
-    projects = ["xberg"],
+    name = "xberg_dev",
+    dependency_groups = ["default", "group:dev"],
+    projects = ["xberg-dev"],
     workspace = "xberg",
 )
 uv.repo(
@@ -58,4 +58,4 @@ uv.repo(
     projects = ["xberg-dev"],
     workspace = "xberg",
 )
-use_repo(uv, "xberg_bench_markitdown", "xberg_bench_pymupdf4llm", "xberg_bench_variants", "xberg_core")
+use_repo(uv, "xberg_bench_markitdown", "xberg_bench_pymupdf4llm", "xberg_bench_variants", "xberg_dev")

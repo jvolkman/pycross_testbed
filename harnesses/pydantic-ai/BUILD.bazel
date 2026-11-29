@@ -49,6 +49,16 @@ py_test(
 )
 
 py_test(
+    name = "smoke_git_sdists_test",
+    srcs = ["smoke_git_sdists_test.py"],
+    main = "smoke_git_sdists_test.py",
+    deps = [
+        "@pydantic_ai_root//blockbuster",
+        "@pydantic_ai_root//strict_no_cover",
+    ],
+)
+
+py_test(
     name = "upstream_pydantic_graph_test",
     srcs = ["run_pytest.py"],
     main = "run_pytest.py",

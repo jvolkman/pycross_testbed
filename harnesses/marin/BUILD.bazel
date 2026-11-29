@@ -61,6 +61,26 @@ py_library(
 )
 
 py_test(
+    name = "smoke_marin_sdists_test",
+    size = "large",
+    srcs = ["smoke_marin_sdists_test.py"],
+    deps = [
+        "@marin_all//lm_eval",
+        "@marin_all//mkdocs_minify_plugin",
+        "@marin_all//reasoning_gym",
+    ],
+)
+
+py_test(
+    name = "smoke_skyrl_variants_test",
+    tags = ["manual"],
+    srcs = ["smoke_skyrl_variants_test.py"],
+    deps = [
+        "@skyrl_variants//torch",
+    ],
+)
+
+py_test(
     name = "upstream_marin_rigging_test",
     size = "large",
     srcs = ["run_pytest.py"],

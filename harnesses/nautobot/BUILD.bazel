@@ -1,33 +1,23 @@
 load("@rules_python//python:defs.bzl", "py_test")
+load("@nautobot_main//:requirements.bzl", main_reqs = "all_requirements")
+load("@nautobot_dev//:requirements.bzl", dev_reqs = "all_requirements", dev_testonly_reqs = "all_testonly_requirements")
+
+# Exclude the 3 packages whose transitive sdists (promise, pyeapi, python-ldap)
+# require setuptools without setuptools being locked in poetry.lock.
+_SKIP = ("//graphene_django", "//napalm", "//django_auth_ldap")
 
 py_test(
-    name = "smoke_poetry_main_test",
+    name = "all_deps_poetry_main_test",
+    size = "large",
     srcs = ["smoke_test.py"],
     main = "smoke_test.py",
-    deps = [
-        "@nautobot_main//django",
-        "@nautobot_main//djangorestframework",
-        "@nautobot_main//celery",
-        "@nautobot_main//jinja2",
-        "@nautobot_main//netaddr",
-        "@nautobot_main//pyyaml",
-        "@nautobot_main//cryptography",
-    ],
+    deps = [r for r in main_reqs if not any([r.endswith(s) for s in _SKIP])],
 )
 
 py_test(
-    name = "smoke_poetry_dev_test",
+    name = "all_deps_poetry_dev_test",
+    size = "large",
     srcs = ["smoke_test.py"],
     main = "smoke_test.py",
-    deps = [
-        "@nautobot_dev//django",
-        "@nautobot_dev//djangorestframework",
-        "@nautobot_dev//celery",
-        "@nautobot_dev//jinja2",
-        "@nautobot_dev//netaddr",
-        "@nautobot_dev//pyyaml",
-        "@nautobot_dev//cryptography",
-        "@nautobot_dev//faker",
-        "@nautobot_dev//coverage",
-    ],
+    deps = [r for r in (dev_reqs + dev_testonly_reqs) if not any([r.endswith(s) for s in _SKIP])],
 )

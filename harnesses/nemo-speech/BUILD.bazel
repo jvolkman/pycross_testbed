@@ -24,6 +24,7 @@ py_test(
     deps = [
         "@nemo_variants//numpy",
         "@nemo_variants//onnx",
-        "@nemo_variants//scikit_learn",
+        "@nemo_variants//setuptools",
+        "@nemo_variants//torch",
     ],
 )
