@@ -1,6 +1,8 @@
 load("@rules_python//python:defs.bzl", "py_test")
 load("@pipenv_default//:requirements.bzl", default_reqs = "all_requirements")
-load("@pipenv_standalone//:requirements.bzl", standalone_reqs = "all_requirements")
+load("@pipenv_dev//:requirements.bzl", dev_reqs = "all_requirements")
+load("@pipenv_standalone_default//:requirements.bzl", standalone_default_reqs = "all_requirements")
+load("@pipenv_standalone_dev//:requirements.bzl", standalone_dev_reqs = "all_requirements")
 
 py_test(
     name = "all_deps_pipenv_default_test",
@@ -10,8 +12,22 @@ py_test(
 )
 
 py_test(
-    name = "all_deps_pipenv_standalone_test",
+    name = "all_deps_pipenv_dev_test",
     srcs = ["smoke_standalone_test.py"],
     main = "smoke_standalone_test.py",
-    deps = standalone_reqs,
+    deps = dev_reqs,
+)
+
+py_test(
+    name = "all_deps_pipenv_standalone_default_test",
+    srcs = ["smoke_default_test.py"],
+    main = "smoke_default_test.py",
+    deps = standalone_default_reqs,
+)
+
+py_test(
+    name = "all_deps_pipenv_standalone_dev_test",
+    srcs = ["smoke_standalone_test.py"],
+    main = "smoke_standalone_test.py",
+    deps = standalone_dev_reqs,
 )

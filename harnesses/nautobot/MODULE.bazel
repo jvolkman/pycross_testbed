@@ -7,7 +7,7 @@ bazel_dep(name = "platforms", version = "1.1.0")
 
 git_override(
     module_name = "rules_pycross",
-    commit = "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+    commit = "0c72def23120da26018531835ecfed8fbeaac8b6",
     remote = "https://github.com/jvolkman/rules_pycross.git",
 )
 

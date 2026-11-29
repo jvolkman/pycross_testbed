@@ -20,6 +20,7 @@ py_test(
     name = "upstream_poetry_unit_test",
     srcs = ["run_pytest.py"],
     main = "run_pytest.py",
+    legacy_create_init = False,
     args = [
         "-o", "addopts=",
         "tests/utils/test_helpers.py",

@@ -1,5 +1,5 @@
 {
-  "rules_pycross_baseline": "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+  "rules_pycross_baseline": "0c72def23120da26018531835ecfed8fbeaac8b6",
   "repos": [
     {
       "name": "airflow",
@@ -74,7 +74,7 @@
       "format": "pdm",
       "python": "3.12",
       "status": "passing",
-      "notes": "Standalone PDM 4.5.1 (101 pkgs, 8 groups, 246+ upstream pytest tests); MODULE.bazel currently uses projects=['pdm'] workaround"
+      "notes": "Standalone PDM 4.5.1 (101 pkgs, 8 groups, 246+ upstream pytest tests); standalone lock auto-discovery (no explicit projects)"
     },
     {
       "name": "pipenv",
@@ -89,7 +89,7 @@
           "to": "standalone_pylock/pylock.toml"
         }
       ],
-      "notes": "PEP 751 pylock.toml (85 pkgs, 1 sdist atomicwrites); uses standalone_pylock copy workaround for sibling pyproject.toml group selection"
+      "notes": "PEP 751 pylock.toml (85 pkgs, 1 sdist atomicwrites); tests default isolation and group:dev on both sibling pyproject.toml and standalone pylock.toml"
     },
     {
       "name": "lerobot",
@@ -97,8 +97,8 @@
       "commit": "712d75a8ae62b1ddb9219992ad10c118241eb13a",
       "format": "uv",
       "python": "3.12",
-      "status": "blocked",
-      "notes": "342 pkgs, 87 optional extras; blocked on 88807e5 by third-party plugin dep on root editable (lerobot-lancedb -> lerobot)"
+      "status": "passing",
+      "notes": "342 pkgs, 87 optional extras, PyTorch CPU index, third-party plugin depending on root editable (lerobot-lancedb -> lerobot)"
     },
     {
       "name": "litellm",
@@ -106,8 +106,8 @@
       "commit": "f77bd937f7805486e0a6daa94e880e28de74a33e",
       "format": "uv",
       "python": "3.12",
-      "status": "blocked",
-      "notes": "479 pkgs, 4 members; blocked on 88807e5 by third-party plugin dep on root editable (semantic-router -> litellm) and extra_proxy normalization"
+      "status": "passing",
+      "notes": "479 pkgs, 4 members, underscore extra (optional:extra_proxy), third-party plugin depending on root editable (semantic-router -> litellm)"
     },
     {
       "name": "poetry",
@@ -115,8 +115,8 @@
       "commit": "3cc663a738522c90dc2b50fcadc74e39ada4b73a",
       "format": "poetry",
       "python": "3.12",
-      "status": "blocked",
-      "notes": "Poetry 2.5.1 (77 pkgs, 5 groups); blocked on 88807e5 by pytest-cov -> coverage[toml] omitted empty extras on Py>=3.11"
+      "status": "passing",
+      "notes": "Poetry 2.5.1 (77 pkgs, 5 groups, pytest-cov -> coverage[toml] empty-extra fallback, upstream Poetry unit tests)"
     }
   ]
 }
