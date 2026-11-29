@@ -366,6 +366,33 @@
         ]
       ],
       "notes": "2.41 MB uv.lock, 420 pkgs, 35 forked pkgs (5-way torch fork), 5 overlapping 2-way+3-way extra conflicts across 4 indexes, live 3-way torch (2.14.0 / 2.11.0+cu129 / 2.12.0+cu132) + setuptools (80.10.2 <-> 81.0.0) switches"
+    },
+    {
+      "name": "autogpt",
+      "url": "https://github.com/Significant-Gravitas/AutoGPT.git",
+      "commit": "0a0e0111fa9bca0bce3f932dfdde7c77338c96be",
+      "format": "poetry",
+      "python": "3.13",
+      "status": "passing",
+      "notes": "Poetry 2.1 (753 KB, 290 pkgs, 2 groups, subdirectory lockfile, relative sibling directory pkg ../autogpt_libs); 261-dist main & 277-dist dev venvs, 4/4 sdists built incl. GitHub commit-SHA URL tarball moviepy"
+    },
+    {
+      "name": "argilla",
+      "url": "https://github.com/argilla-io/argilla.git",
+      "commit": "5338519accb13ae422f8bf9c0642651c249c49af",
+      "format": "pdm",
+      "python": "3.12",
+      "status": "passing",
+      "notes": "PDM 4.5.0 (230 KB, 153 pkgs, 2 groups, subdirectory lockfile, inherit_metadata); 44-dist default & 143-dist dev venvs verifying split extras fsspec[http] & mkdocstrings[python] (excludes standardwebhooks sdist lacking locked setuptools)"
+    },
+    {
+      "name": "fish-diffusion",
+      "url": "https://github.com/fishaudio/fish-diffusion.git",
+      "commit": "8e8f8cd849717f2db561e6c194df1a320c910e62",
+      "format": "pdm",
+      "python": "3.10",
+      "status": "passing",
+      "notes": "PDM 4.3 (268 KB, 251 pkgs, 3 groups, cross_platform + static_urls=false, fsspec[http] split extra); 199-dist default & 241-dist dev+docs venvs, 14 sdists built (incl. fonttools via build_mode=always); ignores legacy pysoundfile collision and excludes pyworld/deepspeed pending rules_pycross fixes"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # `rules_pycross` External OSS Testbed
 
-Stress-test harness for [jvolkman/rules_pycross](https://github.com/jvolkman/rules_pycross) against **19** large, real-world open-source Python repositories across all four supported lockfile formats (`uv.lock`, `poetry.lock`, `pdm.lock`, and PEP 751 `pylock.toml`) and every major `uv` conflict topology.
+Stress-test harness for [jvolkman/rules_pycross](https://github.com/jvolkman/rules_pycross) against **22** large, real-world open-source Python repositories across all four supported lockfile formats (`uv.lock`, `poetry.lock`, `pdm.lock`, and PEP 751 `pylock.toml`) and every major `uv` conflict topology.
 
 > [!NOTE]
 > This is an internal stress-test harness for `rules_pycross` development — not maintained Bazel builds for the upstream repositories. No third-party source code or lockfiles are vendored here; `./setup.sh` shallow-fetches pinned upstream commits into gitignored `checkouts/` and overlays the small harness files from `harnesses/`.
@@ -13,7 +13,7 @@ Requires `git`, `python3`, and `bazel` / `bazelisk` (Bazel `9.3.3` via `.bazelve
 # 1. Fetch pinned upstream checkouts and apply Bazel harness overlays
 ./setup.sh
 
-# 2. Run all 19 testbeds
+# 2. Run all 22 testbeds
 ./run_all.sh
 
 # Run specific repo(s)
@@ -36,7 +36,7 @@ bazel test --config=venvs //...
 
 ---
 
-## Catalog of Testbed Repositories (19 / 19 Passing)
+## Catalog of Testbed Repositories (22 / 22 Passing)
 
 Baseline verified against `rules_pycross` `main` @ `e989521` (2026-11-29). Exact pinned commits and variant-switch test invocations live in [`manifest.json`](manifest.json). Every variant-switch test below resolves a distinct Bazel dependency graph per flag combination and asserts the switched package version or presence at runtime.
 
@@ -57,20 +57,19 @@ Baseline verified against `rules_pycross` `main` @ `e989521` (2026-11-29). Exact
 | [`datamodel-code-generator`](harnesses/datamodel-code-generator/) | [koxudaxi/datamodel-code-generator](https://github.com/koxudaxi/datamodel-code-generator) @ `a1f10b77e1` | `uv.lock` (685 KB, 161 pkgs) | **3.14** | **Overlapping 4-way + 5-way `group` version matrix** sharing `dev` (plus stale `isort5`/`isort8` conflict entries); live `black` (`22`/`24`/`26`) × `isort` (`6`/`7`/`8`) switches | **PASS** (6 + 3 switches) |
 | [`warp`](harnesses/warp/) | [NVIDIA/warp](https://github.com/NVIDIA/warp) @ `485eeefc30` | `uv.lock` (656 KB, 134 pkgs, 15 forked pkgs, 2 CUDA indexes) | **3.14** | **3 overlapping mixed `extra` + `group` conflicts**; multi-flag `extra_torch-cu13,group_tests-cu13` composition with live `torch` switch (`2.14.1+cu126` ↔ `2.14.1+cu130`) | **PASS** (2 + 2 switches) |
 | [`django-polymorphic`](harnesses/django-polymorphic/) | [django-commons/django-polymorphic](https://github.com/django-commons/django-polymorphic) @ `81b819cf3e` | `uv.lock` (495 KB, 131 pkgs) | **3.14** | **3 independent orthogonal 2-way `group` conflict axes** (`dj52/dj61` × `mysqlclient14/2x` × `psycopg2/3`); live multi-axis switches across `django` (`5.2.17` ↔ `6.1.1`) and `psycopg3` (`present` ↔ `absent`) | **PASS** (2 + 3 switches) |
+| [`autogpt`](harnesses/autogpt/) | [Significant-Gravitas/AutoGPT](https://github.com/Significant-Gravitas/AutoGPT) @ `0a0e011` | `poetry.lock` 2.1 (`autogpt_platform/backend/`, **753 KB**, 290 pkgs, 2 groups, relative sibling dir pkg `../autogpt_libs`) | 3.13 | Largest Poetry 2.1 lockfile; 261-dist main & 277-dist dev `all_requirements` venvs, **4/4 sdists built** (`googlemaps`, `html2text`, `http-ece`, and GitHub commit-SHA URL tarball `moviepy`) | **PASS** (2/2) |
 | [`nautobot`](harnesses/nautobot/) | [nautobot/nautobot](https://github.com/nautobot/nautobot) @ `115cb27` | `poetry.lock` 2.1 (638 KB, 255 pkgs, 5 groups, 2 local directory pkgs) | **3.14** | Poetry 2.1, Django/DRF/Celery, 127-dist main & 163-dist dev `all_requirements` venvs (filtering out only the 3 pins whose transitive sdists `promise`/`pyeapi`/`python-ldap` lack locked `setuptools`) | **PASS** (2/2) |
 | [`poetry`](harnesses/poetry/) | [python-poetry/poetry](https://github.com/python-poetry/poetry) @ `3cc663a` | `poetry.lock` 2.1 / Poetry 2.5.1 (229 KB, 77 pkgs, 5 groups) | **3.14** | Poetry 2.5.1, `pytest-cov` requesting `coverage[toml]` where empty `[extras]` is omitted on Py >= 3.11, 158 upstream Poetry `pytest` tests | **PASS** (2/2) |
+| [`fish-diffusion`](harnesses/fish-diffusion/) | [fishaudio/fish-diffusion](https://github.com/fishaudio/fish-diffusion) @ `8e8f8cd` | `pdm.lock` **4.3** (**268 KB**, 251 pkgs, 3 groups, `cross_platform` + `static_urls = false`) | 3.10 | Legacy PDM 4.3 schema, `fsspec[http]` split extra, 199-dist default & 241-dist dev+docs venvs, **14 sdists built** (incl. `fonttools` via `build_mode = "always"`); ignores legacy `pysoundfile` collision and excludes `pyworld`/`deepspeed` pending `rules_pycross` sdist-builder fixes | **PASS** (2/2) |
+| [`argilla`](harnesses/argilla/) | [argilla-io/argilla](https://github.com/argilla-io/argilla) @ `5338519` | `pdm.lock` **4.5.0** (`argilla/`, 230 KB, 153 pkgs, 2 groups, `inherit_metadata`) | 3.12 | Subdirectory PDM 4.5.0 lockfile, 44-dist default & 143-dist dev `all_requirements` venvs verifying split extras `fsspec[http]` & `mkdocstrings[python]` (excludes `standardwebhooks` sdist lacking locked `setuptools`) | **PASS** (2/2) |
 | [`pdm`](harnesses/pdm/) | [pdm-project/pdm](https://github.com/pdm-project/pdm) @ `61753d6` | `pdm.lock` 4.5.1 (145 KB, 101 pkgs, 8 groups) | **3.14** | Standalone PDM 4.5.1 auto-discovery (no explicit `projects`), 8 groups, 120 upstream PDM model `pytest` tests | **PASS** (3/3) |
 | [`pipenv`](harnesses/pipenv/) | [pypa/pipenv](https://github.com/pypa/pipenv) @ `4a5a2ce` | `pylock.toml` PEP 751 1.0 (288 KB, 85 pkgs, `dependency-groups = ["dev"]`, 1 win32-only sdist `atomicwrites`) | 3.12 | Graphless PEP 751 `pylock.toml` default-group isolation (19 dists) + lock-declared `group:dev` (83 dists) on both sibling `pyproject.toml` and standalone `pylock.toml` | **PASS** (4/4) |
 
 ---
 
-## Remaining Untested Candidates (For Future Expansion)
+## Remaining Coverage Gaps (For Future Expansion)
 
-| Upstream Repo | Lockfile Path & Format | Size | Why It's Interesting |
-|---|---|---:|---|
-| [dlt-hub/dlt](https://github.com/dlt-hub/dlt) | `uv.lock` | 1.77 MB | Conflicts + git dependencies + many connectors |
-| [mlflow/mlflow](https://github.com/mlflow/mlflow) | `uv.lock` | 1.63 MB | Broad ML ecosystem integrations |
-| [aws/bedrock-agentcore-sdk-python](https://github.com/aws/bedrock-agentcore-sdk-python) | `uv.lock` | 1.13 MB | Overlapping mixed `extra` + `group` conflicts |
-| [Significant-Gravitas/AutoGPT](https://github.com/Significant-Gravitas/AutoGPT) | `autogpt_platform/backend/poetry.lock` | 753 KB | Largest Poetry 2.5.1 lockfile found |
-| [fishaudio/fish-diffusion](https://github.com/fishaudio/fish-diffusion) | `pdm.lock` | 268 KB | Largest `pdm.lock` found (251 pkgs) |
-| [argilla-io/argilla](https://github.com/argilla-io/argilla) | `argilla/pdm.lock` | 230 KB | Large `pdm.lock` (153 pkgs) |
+| Format / Feature Gap | What's Missing Today |
+|---|---|
+| `pdm.lock` `4.6.0` | Real-world PDM `4.6.0` lockfile with per-dependency `extra == ...` markers (`pdm#2638`) |
+| PEP 751 `pylock.toml` | A second `pylock.toml` repo with Linux sdists, multiple `dependency-groups`, or `extras` (currently only `pipenv` is in the suite) |

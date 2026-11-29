@@ -1,0 +1,25 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@argilla_default//:requirements.bzl", default_reqs = "all_requirements")
+load("@argilla_dev//:requirements.bzl", dev_reqs = "all_requirements", dev_testonly_reqs = "all_testonly_requirements")
+
+# standardwebhooks 1.0.0 is sdist-only and requires setuptools/wheel, which are
+# not locked in argilla/pdm.lock.
+_SKIP = ("//standardwebhooks",)
+
+py_test(
+    name = "all_deps_argilla_default_test",
+    size = "large",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    env = {"EXPECT_DEV": "0"},
+    deps = [r for r in default_reqs if not any([r.endswith(s) for s in _SKIP])],
+)
+
+py_test(
+    name = "all_deps_argilla_dev_test",
+    size = "large",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    env = {"EXPECT_DEV": "1"},
+    deps = [r for r in (dev_reqs + dev_testonly_reqs) if not any([r.endswith(s) for s in _SKIP])],
+)

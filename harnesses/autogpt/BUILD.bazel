@@ -1,0 +1,21 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@autogpt_main//:requirements.bzl", main_reqs = "all_requirements")
+load("@autogpt_dev//:requirements.bzl", dev_reqs = "all_requirements", dev_testonly_reqs = "all_testonly_requirements")
+
+py_test(
+    name = "all_deps_autogpt_main_test",
+    size = "large",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    env = {"EXPECT_DEV": "0"},
+    deps = main_reqs,
+)
+
+py_test(
+    name = "all_deps_autogpt_dev_test",
+    size = "large",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    env = {"EXPECT_DEV": "1"},
+    deps = dev_reqs + dev_testonly_reqs,
+)

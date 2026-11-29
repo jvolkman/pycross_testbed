@@ -1,0 +1,53 @@
+module(name = "fish_diffusion_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "e9895216738ec08a60a4671c26f557f49486d7c7",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.10",
+)
+use_repo(python, "python_versions")
+
+pdm = use_extension("@rules_pycross//pycross/extensions:pdm.bzl", "pdm")
+pdm.workspace(
+    name = "fish_diffusion",
+    lock_file = "//:pdm.lock",
+)
+# Upstream fonttools 4.42.1 deleted its cp310 manylinux wheels from PyPI after
+# this 2023 lockfile was generated; build from the locked sdist instead.
+pdm.package(
+    name = "fonttools",
+    build_mode = "always",
+    workspace = "fish_diffusion",
+)
+# fish-audio-preprocess depends on legacy PySoundFile 0.9.0.post1 while
+# fish-diffusion/librosa depend on soundfile 0.12.1; both ship soundfile.py,
+# which collides under rules_python venvs_site_packages=yes.
+pdm.package(
+    name = "fish-audio-preprocess",
+    ignore_dependencies = ["pysoundfile"],
+    workspace = "fish_diffusion",
+)
+pdm.repo(
+    name = "fish_default",
+    dependency_groups = ["default"],
+    workspace = "fish_diffusion",
+)
+pdm.repo(
+    name = "fish_dev",
+    dependency_groups = ["default", "group:dev;testonly", "group:docs;testonly"],
+    workspace = "fish_diffusion",
+)
+use_repo(pdm, "fish_default", "fish_dev")

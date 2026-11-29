@@ -1,0 +1,38 @@
+module(name = "autogpt_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "e9895216738ec08a60a4671c26f557f49486d7c7",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.13",
+)
+use_repo(python, "python_versions")
+
+poetry = use_extension("@rules_pycross//pycross/extensions:poetry.bzl", "poetry")
+poetry.workspace(
+    name = "autogpt",
+    lock_file = "//autogpt_platform/backend:poetry.lock",
+)
+poetry.repo(
+    name = "autogpt_main",
+    dependency_groups = ["default"],
+    workspace = "autogpt",
+)
+poetry.repo(
+    name = "autogpt_dev",
+    dependency_groups = ["default", "group:dev;testonly"],
+    workspace = "autogpt",
+)
+use_repo(poetry, "autogpt_main", "autogpt_dev")
