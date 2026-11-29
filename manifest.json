@@ -264,6 +264,35 @@
         ]
       ],
       "notes": "495 KB uv.lock, 131 pkgs, 3 independent orthogonal 2-way group conflict axes (dj52/dj61 x mysqlclient14/2x x psycopg2/3)"
+    },
+    {
+      "name": "nemo-speech",
+      "url": "https://github.com/NVIDIA-NeMo/Speech.git",
+      "commit": "085f576a789000f2d0e4de5a71677080c46979f4",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:smoke_variants_test",
+          "--@nemo_variants//_variants=extra_vllm",
+          "--test_env=EXPECT=vllm",
+          "--test_env=EXPECT_NUMPY=2.2."
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@nemo_variants//_variants=extra_cu12",
+          "--test_env=EXPECT=cu12",
+          "--test_env=EXPECT_NUMPY=2.4."
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@nemo_variants//_variants=extra_cu13",
+          "--test_env=EXPECT=cu13",
+          "--test_env=EXPECT_NUMPY=2.4."
+        ]
+      ],
+      "notes": "2.41 MB uv.lock, 420 pkgs, 35 forked pkgs (5-way torch fork), 5 overlapping 2-way+3-way extra conflicts across 4 indexes, live numpy 2.2.6 <-> 2.4.4 variant switch"
     }
   ]
 }

@@ -1,0 +1,29 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@nemo_default//:requirements.bzl", default_reqs = "all_requirements")
+load("@nemo_asr//:requirements.bzl", asr_reqs = "all_requirements")
+
+py_test(
+    name = "all_deps_nemo_default_test",
+    srcs = ["smoke_default_test.py"],
+    main = "smoke_default_test.py",
+    deps = default_reqs,
+)
+
+py_test(
+    name = "all_deps_nemo_asr_test",
+    srcs = ["smoke_asr_test.py"],
+    main = "smoke_asr_test.py",
+    deps = asr_reqs,
+)
+
+py_test(
+    name = "smoke_variants_test",
+    tags = ["manual"],
+    srcs = ["smoke_variants_test.py"],
+    main = "smoke_variants_test.py",
+    deps = [
+        "@nemo_variants//numpy",
+        "@nemo_variants//onnx",
+        "@nemo_variants//scikit_learn",
+    ],
+)

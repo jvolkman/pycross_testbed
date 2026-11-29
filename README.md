@@ -1,6 +1,6 @@
 # `rules_pycross` External OSS Testbed
 
-Stress-test harness for [jvolkman/rules_pycross](https://github.com/jvolkman/rules_pycross) against **18** large, real-world open-source Python repositories across all four supported lockfile formats (`uv.lock`, `poetry.lock`, `pdm.lock`, and PEP 751 `pylock.toml`) and every major `uv` conflict topology.
+Stress-test harness for [jvolkman/rules_pycross](https://github.com/jvolkman/rules_pycross) against **19** large, real-world open-source Python repositories across all four supported lockfile formats (`uv.lock`, `poetry.lock`, `pdm.lock`, and PEP 751 `pylock.toml`) and every major `uv` conflict topology.
 
 > [!NOTE]
 > This is an internal stress-test harness for `rules_pycross` development — not maintained Bazel builds for the upstream repositories. No third-party source code or lockfiles are vendored here; `./setup.sh` shallow-fetches pinned upstream commits into gitignored `checkouts/` and overlays the small harness files from `harnesses/`.
@@ -13,7 +13,7 @@ Requires `git`, `python3`, and `bazel` / `bazelisk` (Bazel `9.3.3` via `.bazelve
 # 1. Fetch pinned upstream checkouts and apply Bazel harness overlays
 ./setup.sh
 
-# 2. Run all 18 testbeds
+# 2. Run all 19 testbeds
 ./run_all.sh
 
 # Run specific repo(s)
@@ -36,7 +36,7 @@ bazel test --config=venvs //...
 
 ---
 
-## Catalog of Testbed Repositories (18 / 18 Passing)
+## Catalog of Testbed Repositories (19 / 19 Passing)
 
 Baseline verified against `rules_pycross` `main` @ `e989521` (2026-11-29). Exact pinned commits and variant-switch test invocations live in [`manifest.json`](manifest.json).
 
@@ -46,6 +46,7 @@ Baseline verified against `rules_pycross` `main` @ `e989521` (2026-11-29). Exact
 | [`verl`](harnesses/verl/) | [verl-project/verl](https://github.com/verl-project/verl) @ `22a8903ae6` | `uv.lock` (**3.24 MB**, 392 pkgs, 30 forked pkgs incl. same-version multi-source forks, 4 indexes) | 3.12 | **6 overlapping 2-way + 3-way `extra` conflicts**, C++ sdist `megatron-core` compiled + repaired via `repairwheel`, `antlr4`/`pylatexenc` sdists, `torch+cpu` vs `torch+cu130` isolation | **PASS** (2 + 1 switch) |
 | [`airflow`](harnesses/airflow/) | [apache/airflow](https://github.com/apache/airflow) @ `bf472627` | `uv.lock` (3.17 MB, 1,009 pkgs, 143 members, 7,487 wheels, 847 sdists, 8 `uv.repo()`s) + `dev/breeze/uv.lock` | 3.12 | Giant workspace, multi-version forks, 16 `google.*` hybrid namespaces, conflict variants (`openai`/`llamaindex`), 18 sdist-only pkgs (15/18 build; 3 need system `krb5`/`openldap` headers), 40 upstream `pytest` tests | **PASS** (10/10) |
 | [`marin`](harnesses/marin/) | [marin-community/marin](https://github.com/marin-community/marin) @ `b5c189d` | `uv.lock` (3.01 MB, 616 pkgs, 23 members, **26 overlapping conflict sets**, 6 registries, 11 `uv.repo()`s) + `vendor/skyrl/uv.lock` (0.65 MB, 492 pkgs) | 3.12 | Heavy overlapping `package`+`extra` conflicts, multi-source forks, custom indexes, `torch` CPU math, C-ext sdist (`pycosat`), `.zip` sdist (`word2number`), 8/8 PyPI sdists + 6 SkyRL sdists, 206 upstream `pytest` tests | **PASS** (5/5) |
+| [`nemo-speech`](harnesses/nemo-speech/) | [NVIDIA-NeMo/Speech](https://github.com/NVIDIA-NeMo/Speech) @ `085f576a78` | `uv.lock` (**2.41 MB**, 420 pkgs, 35 forked pkgs incl. **5-way `torch` fork**, 4 indexes) | 3.12 | **5 overlapping 2-way + 3-way `extra` conflicts** (all conflicting with `vllm`); `default`, `asr-only`, and live `numpy` switch (`2.2.6` under `extra_vllm` ↔ `2.4.4` under `extra_cu12`/`extra_cu13`) | **PASS** (2 + 3 switches) |
 | [`litellm`](harnesses/litellm/) | [BerriAI/litellm](https://github.com/BerriAI/litellm) @ `f77bd937` | `uv.lock` (2.15 MB, 479 pkgs, 4 members, 6,006 wheels, 15+ extras, 7 dep groups) | 3.12 | Large workspace, underscore extra (`optional:extra_proxy` PEP 685 canonicalization), third-party plugin depending on root editable (`semantic-router → litellm`) | **PASS** (2/2) |
 | [`xberg`](harnesses/xberg/) | [xberg-io/xberg](https://github.com/xberg-io/xberg) @ `0b30624b8d` | `uv.lock` (1.94 MB, 327 pkgs, 2 workspace members, 9 forked pkgs) | 3.12 | **7-way `package` + `group` conflict** on workspace member `xberg-dev`; live `numpy` version switch (`2.3.5` ↔ `2.5.5`) across `group_bench-paddleocr-python` / `group_bench-rapidocr` | **PASS** (3 + 2 switches) |
 | [`crewAI`](harnesses/crewAI/) | [crewAIInc/crewAI](https://github.com/crewAIInc/crewAI) @ `77237ae` | `uv.lock` (1.84 MB, 531 pkgs, 6 members, 4,894 wheels, 4 `uv.repo()`s) | 3.12 | 6-member workspace, 8/8 sdist-only pkgs built (`openai-whisper`, `ibm-cos-sdk*`, `antlr4-python3-runtime`, `langdetect`, `pylatexenc`, `pysher`), 117 & 126 dist `all_requirements` venvs | **PASS** (2/2) |
@@ -67,7 +68,6 @@ Baseline verified against `rules_pycross` `main` @ `e989521` (2026-11-29). Exact
 
 | Upstream Repo | Lockfile Path & Format | Size | Why It's Interesting |
 |---|---|---:|---|
-| [NVIDIA-NeMo/Speech](https://github.com/NVIDIA-NeMo/Speech) | `uv.lock` | 2.41 MB | 5 overlapping 2-way + 3-way `extra` conflicts across 4 indexes |
 | [dlt-hub/dlt](https://github.com/dlt-hub/dlt) | `uv.lock` | 1.77 MB | Conflicts + git dependencies + many connectors |
 | [mlflow/mlflow](https://github.com/mlflow/mlflow) | `uv.lock` | 1.63 MB | Broad ML ecosystem integrations |
 | [aws/bedrock-agentcore-sdk-python](https://github.com/aws/bedrock-agentcore-sdk-python) | `uv.lock` | 1.13 MB | Overlapping mixed `extra` + `group` conflicts |
