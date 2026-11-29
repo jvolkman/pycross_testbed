@@ -2,18 +2,13 @@ load("@rules_python//python:defs.bzl", "py_test")
 load("@fish_default//:requirements.bzl", default_reqs = "all_requirements")
 load("@fish_dev//:requirements.bzl", dev_reqs = "all_requirements", dev_testonly_reqs = "all_testonly_requirements")
 
-# Exclude two sdists that currently hit rules_pycross sdist-builder bugs:
-# - pyworld: setuptools 68 compiles .cpp via $CC without libcxx -isystem headers under -nostdlibinc.
-# - deepspeed: setup.py imports triton which writes to ~/.triton without an isolated sandbox HOME.
-_SKIP = ("//pyworld", "//deepspeed")
-
 py_test(
     name = "all_deps_fish_default_test",
     size = "large",
     srcs = ["smoke_test.py"],
     main = "smoke_test.py",
     env = {"EXPECT_DEV": "0"},
-    deps = [r for r in default_reqs if not any([r.endswith(s) for s in _SKIP])],
+    deps = default_reqs,
 )
 
 py_test(
@@ -22,5 +17,5 @@ py_test(
     srcs = ["smoke_test.py"],
     main = "smoke_test.py",
     env = {"EXPECT_DEV": "1"},
-    deps = [r for r in (dev_reqs + dev_testonly_reqs) if not any([r.endswith(s) for s in _SKIP])],
+    deps = dev_reqs + dev_testonly_reqs,
 )

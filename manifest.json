@@ -1,5 +1,5 @@
 {
-  "rules_pycross_baseline": "e9895216738ec08a60a4671c26f557f49486d7c7",
+  "rules_pycross_baseline": "669150a5fba85e42d7237d1eae4c36c3dc4d152e",
   "repos": [
     {
       "name": "airflow",
@@ -392,7 +392,7 @@
       "format": "pdm",
       "python": "3.10",
       "status": "passing",
-      "notes": "PDM 4.3 (268 KB, 251 pkgs, 3 groups, cross_platform + static_urls=false, fsspec[http] split extra); 199-dist default & 241-dist dev+docs venvs, 14 sdists built (incl. fonttools via build_mode=always); ignores legacy pysoundfile collision and excludes pyworld/deepspeed pending rules_pycross fixes"
+      "notes": "PDM 4.3 (268 KB, 251 pkgs, 3 groups, cross_platform + static_urls=false, fsspec[http] split extra); 206-dist default & 248-dist dev+docs venvs, 16 sdists built (incl. C++ pyworld, deepspeed, and fonttools via build_mode=always) + pysoundfile install_exclude_globs"
     }
   ]
 }

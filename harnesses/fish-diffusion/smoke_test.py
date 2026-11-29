@@ -12,6 +12,8 @@ import jaconv
 import julius
 import librosa
 import numba
+import pyworld
+import soundfile
 import torch
 import transformers
 import whisper
@@ -25,6 +27,7 @@ dists = {norm(d.metadata["Name"]): d.version for d in md.distributions()}
 for pkg in (
     "antlr4-python3-runtime",
     "audioread",
+    "deepspeed",
     "demucs",
     "diffusers",
     "dora-search",
@@ -36,12 +39,15 @@ for pkg in (
     "lit",
     "openai-whisper",
     "pathtools",
+    "pyworld",
     "treetable",
 ):
     assert pkg in dists, f"expected sdist-built package {pkg!r} in venv"
 
-# fsspec[http] split extra pulls in aiohttp
+# fsspec[http] split extra pulls in aiohttp, and soundfile 0.12.1 wins over
+# legacy pysoundfile via install_exclude_globs = ["soundfile.py"].
 assert "fsspec" in dists and "aiohttp" in dists
+assert soundfile.__version__ == "0.12.1", f"expected soundfile 0.12.1, got {soundfile.__version__}"
 
 expect_dev = os.environ.get("EXPECT_DEV") == "1"
 if expect_dev:
@@ -52,11 +58,11 @@ if expect_dev:
 else:
     assert "pytest" not in dists, "default group should not pull dev pytest"
     assert "sphinx" not in dists, "default group should not pull docs sphinx"
-    assert len(dists) >= 180, f"expected >=180 default dists, got {len(dists)}"
+    assert len(dists) >= 195, f"expected >=195 default dists, got {len(dists)}"
 
 print(
     f"fish-diffusion (pdm 4.3) smoke OK (dev={expect_dev}): "
-    f"torch={torch.__version__}, transformers={transformers.__version__}, "
-    f"diffusers={diffusers.__version__}, fonttools={dists['fonttools']}, "
-    f"dists={len(dists)}"
+    f"torch={torch.__version__}, pyworld={dists['pyworld']}, "
+    f"deepspeed={dists['deepspeed']}, soundfile={soundfile.__version__}, "
+    f"fonttools={dists['fonttools']}, dists={len(dists)}"
 )

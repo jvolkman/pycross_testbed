@@ -7,7 +7,7 @@ bazel_dep(name = "platforms", version = "1.1.0")
 
 git_override(
     module_name = "rules_pycross",
-    commit = "e9895216738ec08a60a4671c26f557f49486d7c7",
+    commit = "669150a5fba85e42d7237d1eae4c36c3dc4d152e",
     remote = "https://github.com/jvolkman/rules_pycross.git",
 )
 
@@ -36,8 +36,8 @@ pdm.package(
 # fish-diffusion/librosa depend on soundfile 0.12.1; both ship soundfile.py,
 # which collides under rules_python venvs_site_packages=yes.
 pdm.package(
-    name = "fish-audio-preprocess",
-    ignore_dependencies = ["pysoundfile"],
+    name = "pysoundfile",
+    install_exclude_globs = ["soundfile.py"],
     workspace = "fish_diffusion",
 )
 pdm.repo(
