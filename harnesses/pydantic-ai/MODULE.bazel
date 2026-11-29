@@ -1,0 +1,55 @@
+module(name = "pydantic_ai_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+uv.workspace(
+    name = "pydantic_ai",
+    lock_file = "//:uv.lock",
+)
+uv.repo(
+    name = "pydantic_ai_all",
+    projects = ["*"],
+    workspace = "pydantic_ai",
+)
+uv.repo(
+    name = "pydantic_ai_root",
+    dependency_groups = ["default", "group:dev;testonly"],
+    projects = ["pydantic-ai"],
+    workspace = "pydantic_ai",
+)
+uv.repo(
+    name = "pydantic_graph_deps",
+    projects = ["pydantic-graph"],
+    workspace = "pydantic_ai",
+)
+uv.repo(
+    name = "pydantic_evals_deps",
+    projects = ["pydantic-evals"],
+    workspace = "pydantic_ai",
+)
+use_repo(
+    uv,
+    "pydantic_ai_all",
+    "pydantic_ai_root",
+    "pydantic_evals_deps",
+    "pydantic_graph_deps",
+)

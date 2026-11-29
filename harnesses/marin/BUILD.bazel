@@ -1,0 +1,95 @@
+load(
+    "@marin_iris_test//:requirements.bzl",
+    iris_all_requirements = "all_requirements",
+    iris_all_testonly_requirements = "all_testonly_requirements",
+)
+load("@rules_python//python:defs.bzl", "py_library", "py_test")
+load("@skyrl_cpu//:requirements.bzl", skyrl_cpu_all_requirements = "all_requirements")
+
+exports_files([
+    "pyproject.toml",
+    "uv.lock",
+])
+
+py_test(
+    name = "smoke_marin_test",
+    srcs = ["smoke_marin_test.py"],
+    deps = [
+        "@marin_core_cpu//:fsspec",
+        "@marin_core_cpu//:numpy",
+        "@marin_core_cpu//:pydantic",
+        "@marin_iris_test//:pytest",
+    ],
+)
+
+py_test(
+    name = "smoke_skyrl_test",
+    srcs = ["smoke_skyrl_test.py"],
+    deps = [
+        "@skyrl_cpu//:pydantic",
+        "@skyrl_cpu//:sympy",
+    ],
+)
+
+py_test(
+    name = "all_deps_iris_test",
+    size = "large",
+    srcs = ["all_deps_iris_test.py"],
+    deps = iris_all_requirements + iris_all_testonly_requirements,
+)
+
+py_test(
+    name = "all_deps_skyrl_cpu_test",
+    size = "large",
+    srcs = ["all_deps_skyrl_cpu_test.py"],
+    deps = skyrl_cpu_all_requirements,
+)
+
+py_library(
+    name = "marin_rigging_lib",
+    srcs = glob(["lib/rigging/src/**/*.py"]),
+    data = glob(["lib/rigging/src/**/*.json", "lib/rigging/src/**/*.yaml", "lib/rigging/src/**/*.yml"], allow_empty = True),
+    imports = ["lib/rigging/src"],
+    deps = iris_all_requirements,
+)
+
+py_library(
+    name = "marin_iris_lib",
+    srcs = glob(["lib/iris/src/**/*.py"]),
+    imports = ["lib/iris/src"],
+    deps = [":marin_rigging_lib"] + iris_all_requirements,
+)
+
+py_test(
+    name = "upstream_marin_rigging_test",
+    size = "large",
+    srcs = ["run_pytest.py"],
+    args = [
+        "lib/rigging/tests/test_timing.py",
+        "lib/rigging/tests/test_atomic.py",
+        "lib/rigging/tests/test_path_validation.py",
+        "lib/rigging/tests/test_redaction.py",
+        "lib/rigging/tests/test_storage_path.py",
+        "lib/rigging/tests/test_auth_vectors.py",
+        "lib/rigging/tests/test_token_authority.py",
+        "lib/rigging/tests/test_server_auth.py",
+        "lib/iris/tests/test_time_utils.py",
+    ],
+    data = [
+        "lib/iris/tests/test_time_utils.py",
+        "lib/rigging/tests/conftest.py",
+        "lib/rigging/tests/test_atomic.py",
+        "lib/rigging/tests/test_auth_vectors.py",
+        "lib/rigging/tests/test_path_validation.py",
+        "lib/rigging/tests/test_redaction.py",
+        "lib/rigging/tests/test_server_auth.py",
+        "lib/rigging/tests/test_storage_path.py",
+        "lib/rigging/tests/test_timing.py",
+        "lib/rigging/tests/test_token_authority.py",
+    ],
+    main = "run_pytest.py",
+    deps = [
+        ":marin_iris_lib",
+        ":marin_rigging_lib",
+    ] + iris_all_requirements + iris_all_testonly_requirements,
+)

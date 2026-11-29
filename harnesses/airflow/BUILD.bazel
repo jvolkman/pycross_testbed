@@ -1,0 +1,155 @@
+load("@airflow_amazon//:requirements.bzl", amazon_all_requirements = "all_requirements")
+load("@airflow_core//:requirements.bzl", core_all_requirements = "all_requirements")
+load("@airflow_google//:requirements.bzl", google_all_requirements = "all_requirements")
+load("@breeze//:requirements.bzl", breeze_all_requirements = "all_requirements")
+load("@rules_python//python:defs.bzl", "py_library", "py_test")
+
+exports_files([
+    "pyproject.toml",
+    "uv.lock",
+])
+
+py_test(
+    name = "smoke_core_test",
+    srcs = ["smoke_core_test.py"],
+    deps = [
+        "@airflow_core//:cryptography",
+        "@airflow_core//:pydantic",
+        "@airflow_core//:sqlalchemy",
+        "@airflow_core//:structlog",
+    ],
+)
+
+py_test(
+    name = "smoke_sdist_test",
+    srcs = ["smoke_sdist_test.py"],
+    deps = [
+        "@airflow_all//hdfs:[]",
+    ],
+)
+
+py_test(
+    name = "smoke_openai_test",
+    srcs = ["smoke_openai_test.py"],
+    deps = [
+        "@airflow_common_ai_openai//:openai",
+    ],
+)
+
+py_test(
+    name = "smoke_llamaindex_test",
+    srcs = ["smoke_llamaindex_test.py"],
+    deps = [
+        "@airflow_common_ai_llamaindex//:llama-index-llms-openai",
+        "@airflow_common_ai_llamaindex//:pydantic-ai-slim",
+    ],
+)
+
+py_test(
+    name = "smoke_breeze_test",
+    srcs = ["smoke_breeze_test.py"],
+    deps = [
+        "@breeze//:gitpython",
+        "@breeze//:rich",
+    ],
+)
+
+py_test(
+    name = "all_deps_core_test",
+    size = "large",
+    srcs = ["all_deps_core_test.py"],
+    deps = core_all_requirements,
+)
+
+py_test(
+    name = "all_deps_google_test",
+    size = "large",
+    srcs = ["all_deps_google_test.py"],
+    deps = google_all_requirements,
+)
+
+py_test(
+    name = "all_deps_amazon_test",
+    size = "large",
+    srcs = ["all_deps_amazon_test.py"],
+    deps = amazon_all_requirements,
+)
+
+py_test(
+    name = "all_deps_breeze_test",
+    size = "large",
+    srcs = ["smoke_breeze_test.py"],
+    main = "smoke_breeze_test.py",
+    deps = breeze_all_requirements,
+)
+
+py_library(
+    name = "airflow_task_sdk_lib",
+    srcs = glob(
+        ["task-sdk/src/**/*.py"],
+        exclude = ["task-sdk/src/airflow/__init__.py"],
+    ),
+    data = glob(["task-sdk/src/**/*.yml", "task-sdk/src/**/*.yaml", "task-sdk/src/**/*.json"], allow_empty = True),
+    imports = ["task-sdk/src"],
+    deps = core_all_requirements,
+)
+
+py_library(
+    name = "airflow_core_lib",
+    srcs = glob(["airflow-core/src/**/*.py"]),
+    data = glob(["airflow-core/src/**/*.yml", "airflow-core/src/**/*.yaml", "airflow-core/src/**/*.cfg", "airflow-core/src/**/*.json"], allow_empty = True),
+    imports = ["airflow-core/src"],
+    deps = core_all_requirements,
+)
+
+py_library(
+    name = "airflow_tests_common_lib",
+    srcs = glob(["devel-common/src/**/*.py"]),
+    imports = ["devel-common/src"],
+    deps = [
+        ":airflow_core_lib",
+        "@airflow_all//:pytest",
+    ] + core_all_requirements,
+)
+
+py_test(
+    name = "upstream_airflow_task_sdk_test",
+    size = "large",
+    srcs = ["run_pytest.py"],
+    args = [
+        "-o",
+        "addopts=",
+        "--import-mode=importlib",
+        "task-sdk/tests/task_sdk/test_exceptions.py",
+        "task-sdk/tests/task_sdk/test_crypto.py",
+        "airflow-core/tests/unit/utils/test_strings.py",
+        "airflow-core/tests/unit/utils/test_json.py",
+        "airflow-core/tests/unit/utils/test_retries.py",
+    ],
+    data = [
+        "airflow-core/tests/unit/utils/test_json.py",
+        "airflow-core/tests/unit/utils/test_retries.py",
+        "airflow-core/tests/unit/utils/test_strings.py",
+        "task-sdk/tests/task_sdk/test_crypto.py",
+        "task-sdk/tests/task_sdk/test_exceptions.py",
+    ],
+    env = {
+        "AIRFLOW__CORE__UNIT_TEST_MODE": "True",
+        "AIRFLOW__CORE__ALLOWED_DESERIALIZATION_CLASSES": "airflow.* tests.*",
+    },
+    imports = [
+        "airflow-core/src",
+        "task-sdk/src",
+    ],
+    main = "run_pytest.py",
+    deps = [
+        ":airflow_core_lib",
+        ":airflow_task_sdk_lib",
+        ":airflow_tests_common_lib",
+        "@airflow_all//:kubernetes",
+        "@airflow_all//:numpy",
+        "@airflow_all//:pandas",
+        "@airflow_all//:pendulum",
+        "@airflow_all//:pytest",
+    ] + core_all_requirements,
+)

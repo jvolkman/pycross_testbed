@@ -1,0 +1,37 @@
+module(name = "pipenv_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+pylock = use_extension("@rules_pycross//pycross/extensions:pylock.bzl", "pylock")
+pylock.workspace(
+    name = "pipenv",
+    lock_file = "//:pylock.toml",
+)
+pylock.repo(
+    name = "pipenv_default",
+    dependency_groups = ["default"],
+    workspace = "pipenv",
+)
+pylock.workspace(
+    name = "pipenv_standalone",
+    lock_file = "//standalone_pylock:pylock.toml",
+)
+use_repo(pylock, "pipenv_default", "pipenv_standalone")

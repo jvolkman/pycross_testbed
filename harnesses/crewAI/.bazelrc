@@ -1,0 +1,3 @@
+build:venvs --@rules_python//python/config_settings:venvs_site_packages=yes
+test:venvs --@rules_python//python/config_settings:venvs_site_packages=yes
+build:fail_exec --@rules_pycross//pycross/settings:unavailable_package_mode=fail_at_execution

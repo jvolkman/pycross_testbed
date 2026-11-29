@@ -1,0 +1,17 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@litellm_core//:requirements.bzl", core_reqs = "all_requirements")
+load("@litellm_proxy//:requirements.bzl", proxy_reqs = "all_requirements")
+
+py_test(
+    name = "all_deps_litellm_core_test",
+    srcs = ["smoke_core_test.py"],
+    main = "smoke_core_test.py",
+    deps = core_reqs,
+)
+
+py_test(
+    name = "all_deps_litellm_proxy_test",
+    srcs = ["smoke_proxy_test.py"],
+    main = "smoke_proxy_test.py",
+    deps = proxy_reqs,
+)

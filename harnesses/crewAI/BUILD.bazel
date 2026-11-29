@@ -1,0 +1,17 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@crewai_main//:requirements.bzl", main_reqs = "all_requirements")
+load("@crewai_tools//:requirements.bzl", tools_reqs = "all_requirements")
+
+py_test(
+    name = "all_deps_crewai_main_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = main_reqs,
+)
+
+py_test(
+    name = "all_deps_crewai_tools_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = main_reqs + tools_reqs,
+)

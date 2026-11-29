@@ -1,0 +1,161 @@
+module(name = "marin_pycross_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+
+# Workspace 1: root Marin monorepo (23 members, 26 overlapping conflict sets, 6 registries, multi-source forks)
+uv.workspace(
+    name = "marin",
+    lock_file = "//:uv.lock",
+)
+
+uv.repo(
+    name = "marin_all",
+    projects = ["*"],
+    workspace = "marin",
+)
+
+uv.repo(
+    name = "marin_core_cpu",
+    dependency_groups = [
+        "default",
+        "optional:cpu",
+    ],
+    projects = ["marin-core"],
+    workspace = "marin",
+)
+
+uv.repo(
+    name = "marin_core_gpu",
+    dependency_groups = [
+        "default",
+        "optional:gpu",
+    ],
+    projects = ["marin-core"],
+    workspace = "marin",
+)
+
+uv.repo(
+    name = "marin_core_tpu",
+    dependency_groups = [
+        "default",
+        "optional:tpu",
+    ],
+    projects = ["marin-core"],
+    workspace = "marin",
+)
+
+uv.repo(
+    name = "marin_levanter_gpu",
+    dependency_groups = [
+        "default",
+        "optional:gpu",
+    ],
+    projects = ["marin-levanter"],
+    workspace = "marin",
+)
+
+uv.repo(
+    name = "marin_root_pipeline",
+    dependency_groups = [
+        "default",
+        "optional:pipeline",
+    ],
+    projects = ["marin-root"],
+    workspace = "marin",
+)
+
+uv.repo(
+    name = "marin_core_variants",
+    dependency_groups = [
+        "default",
+        "optional:cpu",
+        "optional:gpu",
+        "optional:tpu",
+        "optional:rocm",
+    ],
+    projects = ["marin-core"],
+    workspace = "marin",
+)
+
+uv.repo(
+    name = "marin_iris_test",
+    dependency_groups = [
+        "default",
+        "group:test;testonly",
+    ],
+    projects = ["marin-iris"],
+    workspace = "marin",
+)
+
+# Workspace 2: vendor/skyrl (separate lockfile with 3 conflict sets + relative editable paths)
+uv.workspace(
+    name = "skyrl",
+    lock_file = "//vendor/skyrl:uv.lock",
+)
+
+uv.repo(
+    name = "skyrl_cpu",
+    dependency_groups = [
+        "default",
+        "optional:cpu",
+    ],
+    projects = ["marinskyrl"],
+    workspace = "skyrl",
+)
+
+uv.repo(
+    name = "skyrl_cuda",
+    dependency_groups = [
+        "default",
+        "optional:cuda",
+    ],
+    projects = ["marinskyrl"],
+    workspace = "skyrl",
+)
+
+uv.repo(
+    name = "skyrl_variants",
+    dependency_groups = [
+        "default",
+        "optional:cpu",
+        "optional:cuda",
+        "optional:vllm",
+    ],
+    projects = ["marinskyrl"],
+    workspace = "skyrl",
+)
+
+use_repo(
+    uv,
+    "marin_all",
+    "marin_core_cpu",
+    "marin_core_gpu",
+    "marin_core_tpu",
+    "marin_core_variants",
+    "marin_iris_test",
+    "marin_levanter_gpu",
+    "marin_root_pipeline",
+    "skyrl_cpu",
+    "skyrl_cuda",
+    "skyrl_variants",
+)

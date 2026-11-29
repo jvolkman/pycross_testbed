@@ -1,0 +1,122 @@
+{
+  "rules_pycross_baseline": "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+  "repos": [
+    {
+      "name": "airflow",
+      "url": "https://github.com/apache/airflow.git",
+      "commit": "bf4726272d8f42c89de2a125d5d84b1a7fd99a84",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "notes": "1,009 pkgs, 143 members, 16 google.* hybrid namespaces, conflict variants, 18 sdist-only pkgs (15/18 build; 3 need system krb5/openldap headers), 40 upstream pytest tests"
+    },
+    {
+      "name": "marin",
+      "url": "https://github.com/marin-community/marin.git",
+      "commit": "b5c189df73428fe2574b7d05a70c086917310b66",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "notes": "616 Marin + 492 SkyRL pkgs, 26 overlapping conflict sets, 6 registries, 8/8 PyPI sdists (incl. C-ext pycosat & .zip word2number), 206 upstream pytest tests"
+    },
+    {
+      "name": "posthog",
+      "url": "https://github.com/PostHog/posthog.git",
+      "commit": "559d42480d0be2cddea7e44a3f06c45b953cca0a",
+      "format": "uv",
+      "python": "3.14",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:smoke_variants_switch_test",
+          "--@posthog_variants//_variants=sentiment",
+          "--test_env=EXPECT=sentiment"
+        ],
+        [
+          "//:smoke_variants_switch_test",
+          "--@posthog_variants//_variants=inbox-ranking",
+          "--test_env=EXPECT=inbox-ranking"
+        ]
+      ],
+      "notes": "Python 3.14 end-to-end, 627 pkgs, dep-group conflict [sentiment, inbox-ranking], 2 git+https:// deps, 194-pin all_requirements"
+    },
+    {
+      "name": "pydantic-ai",
+      "url": "https://github.com/pydantic/pydantic-ai.git",
+      "commit": "682bb8e332e6949841235c2a36722cf17e7079d2",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "notes": "9-member uv workspace, 455 pkgs, git+https:// sdist (strict-no-cover), forbiddenfruit sdist, 63 upstream pydantic_graph pytest tests"
+    },
+    {
+      "name": "crewAI",
+      "url": "https://github.com/crewAIInc/crewAI.git",
+      "commit": "77237aecacb204684a80e334dcd8eefa90d7ee60",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "notes": "6-member uv workspace, 531 pkgs, 8/8 sdist-only pkgs built (openai-whisper, ibm-cos-sdk*, etc.)"
+    },
+    {
+      "name": "nautobot",
+      "url": "https://github.com/nautobot/nautobot.git",
+      "commit": "115cb277e0e751ca559b3d22d15b3682ce0fccf9",
+      "format": "poetry",
+      "python": "3.12",
+      "status": "passing",
+      "notes": "Poetry 2.1 (255 pkgs, 5 groups, 2 local directory pkgs); 3 setuptools sdists lack setuptools in lockfile"
+    },
+    {
+      "name": "pdm",
+      "url": "https://github.com/pdm-project/pdm.git",
+      "commit": "61753d62749043bdc6bbd6b110e80d31c4a429cd",
+      "format": "pdm",
+      "python": "3.12",
+      "status": "passing",
+      "notes": "Standalone PDM 4.5.1 (101 pkgs, 8 groups, 246+ upstream pytest tests); MODULE.bazel currently uses projects=['pdm'] workaround"
+    },
+    {
+      "name": "pipenv",
+      "url": "https://github.com/pypa/pipenv.git",
+      "commit": "4a5a2ce184475b8b77a04bd7c1bde23c40237774",
+      "format": "pylock",
+      "python": "3.12",
+      "status": "passing",
+      "copies": [
+        {
+          "from": "pylock.toml",
+          "to": "standalone_pylock/pylock.toml"
+        }
+      ],
+      "notes": "PEP 751 pylock.toml (85 pkgs, 1 sdist atomicwrites); uses standalone_pylock copy workaround for sibling pyproject.toml group selection"
+    },
+    {
+      "name": "lerobot",
+      "url": "https://github.com/huggingface/lerobot.git",
+      "commit": "712d75a8ae62b1ddb9219992ad10c118241eb13a",
+      "format": "uv",
+      "python": "3.12",
+      "status": "blocked",
+      "notes": "342 pkgs, 87 optional extras; blocked on 88807e5 by third-party plugin dep on root editable (lerobot-lancedb -> lerobot)"
+    },
+    {
+      "name": "litellm",
+      "url": "https://github.com/BerriAI/litellm.git",
+      "commit": "f77bd937f7805486e0a6daa94e880e28de74a33e",
+      "format": "uv",
+      "python": "3.12",
+      "status": "blocked",
+      "notes": "479 pkgs, 4 members; blocked on 88807e5 by third-party plugin dep on root editable (semantic-router -> litellm) and extra_proxy normalization"
+    },
+    {
+      "name": "poetry",
+      "url": "https://github.com/python-poetry/poetry.git",
+      "commit": "3cc663a738522c90dc2b50fcadc74e39ada4b73a",
+      "format": "poetry",
+      "python": "3.12",
+      "status": "blocked",
+      "notes": "Poetry 2.5.1 (77 pkgs, 5 groups); blocked on 88807e5 by pytest-cov -> coverage[toml] omitted empty extras on Py>=3.11"
+    }
+  ]
+}

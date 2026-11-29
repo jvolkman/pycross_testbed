@@ -1,0 +1,42 @@
+load("@rules_python//python:defs.bzl", "py_library", "py_test")
+load("@pdm_default//:requirements.bzl", default_reqs = "all_requirements")
+load("@pdm_test//:requirements.bzl", test_base_reqs = "all_requirements", test_only_reqs = "all_testonly_requirements")
+
+py_library(
+    name = "pdm_src",
+    srcs = glob(["src/pdm/**/*.py"]),
+    data = glob(["src/pdm/**/*"], exclude = ["**/*.py"]),
+    imports = ["src"],
+)
+
+py_test(
+    name = "all_deps_pdm_default_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = default_reqs,
+)
+
+py_test(
+    name = "all_deps_pdm_test_env_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = test_base_reqs + test_only_reqs,
+)
+
+py_test(
+    name = "upstream_pdm_unit_test",
+    srcs = ["run_pytest.py"],
+    main = "run_pytest.py",
+    args = [
+        "-o", "addopts=",
+        "--noconftest",
+        "tests/models/test_marker.py",
+        "tests/models/test_specifiers.py",
+        "tests/models/test_versions.py",
+        "tests/models/test_marker.py",
+        "tests/models/test_specifiers.py",
+        "tests/models/test_versions.py",
+    ],
+    data = glob(["tests/**/*.py"]),
+    deps = [":pdm_src"] + test_base_reqs + test_only_reqs,
+)

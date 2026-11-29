@@ -1,0 +1,102 @@
+module(name = "airflow_pycross_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+
+# Workspace 1: root Apache Airflow monorepo (143 members, 1,006 pkgs, 3.17 MB lockfile)
+uv.workspace(
+    name = "airflow",
+    lock_file = "//:uv.lock",
+)
+
+uv.repo(
+    name = "airflow_all",
+    projects = ["*"],
+    workspace = "airflow",
+)
+
+uv.repo(
+    name = "airflow_core",
+    projects = ["apache-airflow-core"],
+    workspace = "airflow",
+)
+
+uv.repo(
+    name = "airflow_google",
+    projects = ["apache-airflow-providers-google"],
+    workspace = "airflow",
+)
+
+uv.repo(
+    name = "airflow_amazon",
+    projects = ["apache-airflow-providers-amazon"],
+    workspace = "airflow",
+)
+
+uv.repo(
+    name = "airflow_common_ai_openai",
+    dependency_groups = [
+        "default",
+        "optional:openai",
+    ],
+    projects = ["apache-airflow-providers-common-ai"],
+    workspace = "airflow",
+)
+
+uv.repo(
+    name = "airflow_common_ai_llamaindex",
+    dependency_groups = [
+        "default",
+        "optional:llamaindex",
+    ],
+    projects = ["apache-airflow-providers-common-ai"],
+    workspace = "airflow",
+)
+
+uv.repo(
+    name = "airflow_common_ai_variants",
+    dependency_groups = [
+        "default",
+        "optional:openai",
+        "optional:llamaindex",
+    ],
+    projects = ["apache-airflow-providers-common-ai"],
+    workspace = "airflow",
+)
+
+# Workspace 2: dev/breeze standalone lockfile
+uv.workspace(
+    name = "breeze",
+    lock_file = "//dev/breeze:uv.lock",
+)
+
+use_repo(
+    uv,
+    "airflow_all",
+    "airflow_amazon",
+    "airflow_common_ai_llamaindex",
+    "airflow_common_ai_openai",
+    "airflow_common_ai_variants",
+    "airflow_core",
+    "airflow_google",
+    "breeze",
+)

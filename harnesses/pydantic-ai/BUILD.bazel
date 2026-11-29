@@ -1,0 +1,65 @@
+load("@rules_python//python:defs.bzl", "py_library", "py_test")
+load("@pydantic_graph_deps//:requirements.bzl", graph_reqs = "all_requirements")
+load("@pydantic_evals_deps//:requirements.bzl", evals_reqs = "all_requirements")
+load("@pydantic_ai_root//:requirements.bzl", root_reqs = "all_requirements", root_test_reqs = "all_testonly_requirements")
+
+py_library(
+    name = "pydantic_graph_lib",
+    srcs = glob(["pydantic_graph/pydantic_graph/**/*.py"]),
+    imports = ["pydantic_graph"],
+)
+
+py_library(
+    name = "pydantic_ai_slim_lib",
+    srcs = glob(["pydantic_ai_slim/pydantic_ai/**/*.py"]),
+    imports = ["pydantic_ai_slim"],
+)
+
+py_library(
+    name = "clai_lib",
+    srcs = glob(["clai/clai/**/*.py"]),
+    imports = ["clai"],
+)
+
+py_library(
+    name = "pydantic_evals_lib",
+    srcs = glob(["pydantic_evals/pydantic_evals/**/*.py"]),
+    imports = ["pydantic_evals"],
+)
+
+py_test(
+    name = "smoke_graph_test",
+    srcs = ["smoke_graph_test.py"],
+    main = "smoke_graph_test.py",
+    deps = graph_reqs,
+)
+
+py_test(
+    name = "all_deps_evals_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = evals_reqs + ["@pydantic_ai_all//httpx"],
+)
+
+py_test(
+    name = "all_deps_pydantic_ai_root_test",
+    srcs = ["smoke_root_test.py"],
+    main = "smoke_root_test.py",
+    deps = root_reqs + root_test_reqs,
+)
+
+py_test(
+    name = "upstream_pydantic_graph_test",
+    srcs = ["run_pytest.py"],
+    main = "run_pytest.py",
+    args = [
+        "-o", "addopts=",
+        "-p", "no:cacheprovider", "--import-mode=importlib",
+                "tests/graph/builder/test_basenode_integration.py",
+        "tests/graph/builder/test_broadcast_and_spread.py",
+        "tests/graph/builder/test_decisions.py",
+        "tests/graph/builder/test_edge_cases.py",
+    ],
+    data = glob(["tests/**/*.py", "src/**/*.py"]),
+    deps = [":pydantic_graph_lib", ":pydantic_ai_slim_lib", ":pydantic_evals_lib", ":clai_lib"] + root_reqs + root_test_reqs,
+)

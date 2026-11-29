@@ -1,0 +1,61 @@
+name: Testbed
+
+on:
+  workflow_dispatch:
+    inputs:
+      rules_pycross_ref:
+        description: "Git ref (branch, tag, or SHA) of jvolkman/rules_pycross to test"
+        required: true
+        default: "main"
+        type: string
+      repos:
+        description: "Space-separated repo names (leave empty for all passing repos, or 'all' for all 11)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: select
+        shell: python3 {0}
+        env:
+          INPUT_REPOS: ${{ inputs.repos }}
+        run: |
+          import json, os, pathlib
+
+          manifest = json.loads(pathlib.Path("manifest.json").read_text())
+          raw = os.environ.get("INPUT_REPOS", "").strip()
+          if raw == "all":
+              names = [r["name"] for r in manifest["repos"]]
+          elif raw:
+              names = raw.split()
+          else:
+              names = [r["name"] for r in manifest["repos"] if r["status"] == "passing"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"matrix={json.dumps({'repo': names})}\n")
+
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    fail-fast: false
+    strategy:
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout rules_pycross (${{ inputs.rules_pycross_ref }})
+        uses: actions/checkout@v4
+        with:
+          repository: jvolkman/rules_pycross
+          ref: ${{ inputs.rules_pycross_ref }}
+          path: _rules_pycross
+
+      - name: Run ${{ matrix.repo }} testbed
+        run: |
+          ./run_all.sh --pycross "$GITHUB_WORKSPACE/_rules_pycross" "${{ matrix.repo }}"

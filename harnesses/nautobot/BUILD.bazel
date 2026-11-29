@@ -1,0 +1,33 @@
+load("@rules_python//python:defs.bzl", "py_test")
+
+py_test(
+    name = "smoke_poetry_main_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = [
+        "@nautobot_main//django",
+        "@nautobot_main//djangorestframework",
+        "@nautobot_main//celery",
+        "@nautobot_main//jinja2",
+        "@nautobot_main//netaddr",
+        "@nautobot_main//pyyaml",
+        "@nautobot_main//cryptography",
+    ],
+)
+
+py_test(
+    name = "smoke_poetry_dev_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = [
+        "@nautobot_dev//django",
+        "@nautobot_dev//djangorestframework",
+        "@nautobot_dev//celery",
+        "@nautobot_dev//jinja2",
+        "@nautobot_dev//netaddr",
+        "@nautobot_dev//pyyaml",
+        "@nautobot_dev//cryptography",
+        "@nautobot_dev//faker",
+        "@nautobot_dev//coverage",
+    ],
+)

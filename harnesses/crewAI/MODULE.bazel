@@ -1,0 +1,48 @@
+module(name = "crewai_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "88807e5a9dedb01e674d84e65d6fe3d0e4ca56bd",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+uv.workspace(
+    name = "crewai",
+    lock_file = "//:uv.lock",
+)
+uv.repo(
+    name = "crewai_core",
+    projects = ["crewai-core"],
+    workspace = "crewai",
+)
+uv.repo(
+    name = "crewai_main",
+    projects = ["crewai"],
+    workspace = "crewai",
+)
+uv.repo(
+    name = "crewai_tools",
+    projects = ["crewai-tools"],
+    workspace = "crewai",
+)
+uv.repo(
+    name = "crewai_all",
+    projects = ["*"],
+    workspace = "crewai",
+)
+use_repo(uv, "crewai_all", "crewai_core", "crewai_main", "crewai_tools")

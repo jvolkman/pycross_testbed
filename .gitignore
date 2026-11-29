@@ -1,0 +1,6 @@
+# Upstream repository checkouts populated by ./setup.sh
+/checkouts/
+
+# Bazel outputs if invoked directly
+/bazel-*
+MODULE.bazel.lock

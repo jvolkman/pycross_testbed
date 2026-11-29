@@ -1,0 +1,54 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@posthog_hogli//:requirements.bzl", hogli_reqs = "all_requirements")
+load("@posthog_core//:requirements.bzl", core_reqs = "all_requirements")
+
+py_test(
+    name = "smoke_core_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = [
+        "@posthog_core//django",
+        "@posthog_core//pydantic",
+        "@posthog_core//aiohttp",
+        "@posthog_core//structlog",
+        "@posthog_core//babel",
+        "@posthog_core//anthropic",
+    ],
+)
+
+py_test(
+    name = "all_deps_hogli_test",
+    srcs = ["smoke_hogli_test.py"],
+    main = "smoke_hogli_test.py",
+    deps = hogli_reqs,
+)
+
+py_test(
+    name = "smoke_sentiment_test",
+    srcs = ["smoke_variant_test.py"],
+    main = "smoke_variant_test.py",
+    env = {"POSTHOG_VARIANT": "sentiment"},
+    deps = ["@posthog_sentiment//django", "@posthog_sentiment//pydantic"],
+)
+
+py_test(
+    name = "smoke_inbox_test",
+    srcs = ["smoke_variant_test.py"],
+    main = "smoke_variant_test.py",
+    env = {"POSTHOG_VARIANT": "inbox-ranking"},
+    deps = ["@posthog_inbox//django", "@posthog_inbox//pydantic"],
+)
+
+py_test(
+    name = "all_deps_posthog_core_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = core_reqs,
+)
+
+py_test(
+    name = "smoke_variants_switch_test",
+    srcs = ["smoke_variants_switch.py"],
+    main = "smoke_variants_switch.py",
+    deps = ["@posthog_variants//django", "@posthog_variants//pydantic"],
+)

@@ -1,0 +1,9 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@lerobot_core//:requirements.bzl", core_reqs = "all_requirements")
+
+py_test(
+    name = "smoke_core_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = core_reqs,
+)

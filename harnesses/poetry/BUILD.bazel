@@ -1,0 +1,31 @@
+load("@rules_python//python:defs.bzl", "py_library", "py_test")
+load("@poetry_main//:requirements.bzl", main_reqs = "all_requirements")
+load("@poetry_test//:requirements.bzl", test_base_reqs = "all_requirements", test_only_reqs = "all_testonly_requirements")
+
+py_library(
+    name = "poetry_src",
+    srcs = glob(["src/poetry/**/*.py"]),
+    data = glob(["src/poetry/**/*"], exclude = ["**/*.py"]),
+    imports = ["src"],
+)
+
+py_test(
+    name = "all_deps_poetry_main_test",
+    srcs = ["smoke_test.py"],
+    main = "smoke_test.py",
+    deps = main_reqs,
+)
+
+py_test(
+    name = "upstream_poetry_unit_test",
+    srcs = ["run_pytest.py"],
+    main = "run_pytest.py",
+    args = [
+        "-o", "addopts=",
+        "tests/utils/test_helpers.py",
+        "tests/utils/test_patterns.py",
+        "tests/config/test_config.py",
+    ],
+    data = glob(["tests/**/*.py", "tests/fixtures/**/*"]),
+    deps = [":poetry_src"] + test_base_reqs + test_only_reqs,
+)
