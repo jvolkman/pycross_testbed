@@ -6,7 +6,7 @@
       "url": "https://github.com/apache/airflow.git",
       "commit": "bf4726272d8f42c89de2a125d5d84b1a7fd99a84",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "notes": "1,009 pkgs, 143 members, 16 google.* hybrid namespaces, conflict variants, 18 sdist-only pkgs (15/18 build; 3 need system krb5/openldap headers), 40 upstream pytest tests"
     },
@@ -45,7 +45,7 @@
       "url": "https://github.com/pydantic/pydantic-ai.git",
       "commit": "682bb8e332e6949841235c2a36722cf17e7079d2",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "notes": "9-member uv workspace, 455 pkgs, git+https:// sdist (strict-no-cover), forbiddenfruit sdist, 63 upstream pydantic_graph pytest tests"
     },
@@ -54,7 +54,7 @@
       "url": "https://github.com/crewAIInc/crewAI.git",
       "commit": "77237aecacb204684a80e334dcd8eefa90d7ee60",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.13",
       "status": "passing",
       "notes": "6-member uv workspace, 531 pkgs, 8/8 sdist-only pkgs built (openai-whisper, ibm-cos-sdk*, etc.)"
     },
@@ -63,7 +63,7 @@
       "url": "https://github.com/nautobot/nautobot.git",
       "commit": "115cb277e0e751ca559b3d22d15b3682ce0fccf9",
       "format": "poetry",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "notes": "Poetry 2.1 (255 pkgs, 5 groups, 2 local directory pkgs); 3 setuptools sdists lack setuptools in lockfile"
     },
@@ -72,7 +72,7 @@
       "url": "https://github.com/pdm-project/pdm.git",
       "commit": "61753d62749043bdc6bbd6b110e80d31c4a429cd",
       "format": "pdm",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "notes": "Standalone PDM 4.5.1 (101 pkgs, 8 groups, 246+ upstream pytest tests); standalone lock auto-discovery (no explicit projects)"
     },
@@ -96,7 +96,7 @@
       "url": "https://github.com/huggingface/lerobot.git",
       "commit": "712d75a8ae62b1ddb9219992ad10c118241eb13a",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.13",
       "status": "passing",
       "notes": "342 pkgs, 87 optional extras, PyTorch CPU index, third-party plugin depending on root editable (lerobot-lancedb -> lerobot)"
     },
@@ -105,7 +105,7 @@
       "url": "https://github.com/BerriAI/litellm.git",
       "commit": "f77bd937f7805486e0a6daa94e880e28de74a33e",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "notes": "479 pkgs, 4 members, underscore extra (optional:extra_proxy), third-party plugin depending on root editable (semantic-router -> litellm)"
     },
@@ -114,7 +114,7 @@
       "url": "https://github.com/python-poetry/poetry.git",
       "commit": "3cc663a738522c90dc2b50fcadc74e39ada4b73a",
       "format": "poetry",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "notes": "Poetry 2.5.1 (77 pkgs, 5 groups, pytest-cov -> coverage[toml] empty-extra fallback, upstream Poetry unit tests)"
     },
@@ -123,7 +123,7 @@
       "url": "https://github.com/docling-project/docling-serve.git",
       "commit": "0917fbe2f0049d41c9f21c51a97d827e70f64ad7",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "extra_tests": [
         [
@@ -176,7 +176,7 @@
       "url": "https://github.com/xberg-io/xberg.git",
       "commit": "0b30624b8d07f01783bcd22f0f4dee471073aaee",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "extra_tests": [
         [
@@ -199,7 +199,7 @@
       "url": "https://github.com/NVIDIA/warp.git",
       "commit": "485eeefc30c49e8aca92fee09c4e079bf5264d67",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "extra_tests": [
         [
@@ -220,7 +220,7 @@
       "url": "https://github.com/koxudaxi/datamodel-code-generator.git",
       "commit": "a1f10b77e104e117cbf4f59442f2f0406f877366",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "extra_tests": [
         [
@@ -249,7 +249,7 @@
       "url": "https://github.com/django-commons/django-polymorphic.git",
       "commit": "81b819cf3e722b634ce3c272ab4b7585bd466d75",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "extra_tests": [
         [
@@ -270,14 +270,14 @@
       "url": "https://github.com/NVIDIA-NeMo/Speech.git",
       "commit": "085f576a789000f2d0e4de5a71677080c46979f4",
       "format": "uv",
-      "python": "3.12",
+      "python": "3.14",
       "status": "passing",
       "extra_tests": [
         [
           "//:smoke_variants_test",
           "--@nemo_variants//_variants=extra_vllm",
           "--test_env=EXPECT=vllm",
-          "--test_env=EXPECT_NUMPY=2.2."
+          "--test_env=EXPECT_NUMPY=2.4."
         ],
         [
           "//:smoke_variants_test",
