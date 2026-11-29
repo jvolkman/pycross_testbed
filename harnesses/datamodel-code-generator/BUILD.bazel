@@ -1,0 +1,67 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@dcg_black22//:requirements.bzl", b22_reqs = "all_requirements")
+load("@dcg_black24//:requirements.bzl", b24_reqs = "all_requirements")
+load("@dcg_blacklatest//:requirements.bzl", blatest_reqs = "all_requirements")
+load("@dcg_isort6//:requirements.bzl", i6_reqs = "all_requirements")
+load("@dcg_isort7//:requirements.bzl", i7_reqs = "all_requirements")
+load("@dcg_dev//:requirements.bzl", dev_reqs = "all_requirements")
+
+py_test(
+    name = "dcg_black22_test",
+    srcs = ["check_versions.py"],
+    main = "check_versions.py",
+    env = {"EXPECT_BLACK": "22."},
+    deps = b22_reqs,
+)
+
+py_test(
+    name = "dcg_black24_test",
+    srcs = ["check_versions.py"],
+    main = "check_versions.py",
+    env = {"EXPECT_BLACK": "24."},
+    deps = b24_reqs,
+)
+
+py_test(
+    name = "dcg_blacklatest_test",
+    srcs = ["check_versions.py"],
+    main = "check_versions.py",
+    env = {"EXPECT_BLACK": "26."},
+    deps = blatest_reqs,
+)
+
+py_test(
+    name = "dcg_isort6_test",
+    srcs = ["check_versions.py"],
+    main = "check_versions.py",
+    env = {"EXPECT_ISORT": "6."},
+    deps = i6_reqs,
+)
+
+py_test(
+    name = "dcg_isort7_test",
+    srcs = ["check_versions.py"],
+    main = "check_versions.py",
+    env = {"EXPECT_ISORT": "7."},
+    deps = i7_reqs,
+)
+
+py_test(
+    name = "dcg_dev_test",
+    srcs = ["check_versions.py"],
+    main = "check_versions.py",
+    env = {"EXPECT_BLACK": "26.", "EXPECT_ISORT": "8."},
+    deps = dev_reqs,
+)
+
+py_test(
+    name = "dcg_variants_switch_test",
+    tags = ["manual"],
+    srcs = ["check_versions.py"],
+    main = "check_versions.py",
+    deps = [
+        "@dcg_variants//black",
+        "@dcg_variants//isort",
+        "@dcg_variants//pydantic",
+    ],
+)

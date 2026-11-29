@@ -1,0 +1,54 @@
+module(name = "django_polymorphic_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "e9895216738ec08a60a4671c26f557f49486d7c7",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+uv.workspace(
+    name = "dp",
+    lock_file = "//:uv.lock",
+)
+uv.repo(
+    name = "dp_dj52_pg3",
+    dependency_groups = ["default", "group:dj52", "group:psycopg3"],
+    projects = ["django-polymorphic"],
+    workspace = "dp",
+)
+uv.repo(
+    name = "dp_dj61_pg3",
+    dependency_groups = ["default", "group:dj61", "group:psycopg3"],
+    projects = ["django-polymorphic"],
+    workspace = "dp",
+)
+uv.repo(
+    name = "dp_variants",
+    dependency_groups = [
+        "default",
+        "group:dj52",
+        "group:dj61",
+        "group:mysqlclient14",
+        "group:mysqlclient2x",
+        "group:psycopg2",
+        "group:psycopg3",
+    ],
+    projects = ["django-polymorphic"],
+    workspace = "dp",
+)
+use_repo(uv, "dp_dj52_pg3", "dp_dj61_pg3", "dp_variants")

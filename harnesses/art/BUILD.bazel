@@ -1,0 +1,28 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@art_core//:requirements.bzl", core_reqs = "all_requirements")
+load("@art_tinker//:requirements.bzl", tinker_reqs = "all_requirements")
+
+py_test(
+    name = "all_deps_art_core_test",
+    srcs = ["smoke_core_test.py"],
+    main = "smoke_core_test.py",
+    deps = core_reqs,
+)
+
+py_test(
+    name = "all_deps_art_tinker_test",
+    srcs = ["smoke_core_test.py"],
+    main = "smoke_core_test.py",
+    deps = tinker_reqs,
+)
+
+py_test(
+    name = "smoke_variants_test",
+    srcs = ["smoke_variants_test.py"],
+    main = "smoke_variants_test.py",
+    deps = [
+        "@art_variants//openai",
+        "@art_variants//pydantic",
+        "@art_variants//requests",
+    ],
+)

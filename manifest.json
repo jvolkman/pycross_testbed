@@ -1,5 +1,5 @@
 {
-  "rules_pycross_baseline": "0c72def23120da26018531835ecfed8fbeaac8b6",
+  "rules_pycross_baseline": "e9895216738ec08a60a4671c26f557f49486d7c7",
   "repos": [
     {
       "name": "airflow",
@@ -117,6 +117,153 @@
       "python": "3.12",
       "status": "passing",
       "notes": "Poetry 2.5.1 (77 pkgs, 5 groups, pytest-cov -> coverage[toml] empty-extra fallback, upstream Poetry unit tests)"
+    },
+    {
+      "name": "docling-serve",
+      "url": "https://github.com/docling-project/docling-serve.git",
+      "commit": "0917fbe2f0049d41c9f21c51a97d827e70f64ad7",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:smoke_variants_test",
+          "--@docling_variants//_variants=group_cpu",
+          "--test_env=EXPECT=cpu"
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@docling_variants//_variants=group_pypi",
+          "--test_env=EXPECT=pypi"
+        ]
+      ],
+      "notes": "5.76 MB uv.lock, 452 pkgs, 69 forked pkgs, 7-way group conflict across 7 PyTorch indexes (pypi/cpu/cu126/cu128/cu130/rocm/rocm72)"
+    },
+    {
+      "name": "verl",
+      "url": "https://github.com/verl-project/verl.git",
+      "commit": "22a8903ae6e661adc19ea9f8af2b9397eb5773c9",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:smoke_variants_test",
+          "--@verl_variants//_variants=extra_cpu",
+          "--test_env=EXPECT=cpu"
+        ]
+      ],
+      "notes": "3.24 MB uv.lock, 392 pkgs, 30 forked pkgs (incl. same-version multi-source forks), 6 overlapping 2-way+3-way extra conflicts across 4 indexes"
+    },
+    {
+      "name": "art",
+      "url": "https://github.com/OpenPipe/ART.git",
+      "commit": "b75b8860d139872239337ba166701f3c7e910537",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:smoke_variants_test",
+          "--@art_variants//_variants=extra_tinker",
+          "--test_env=EXPECT=tinker"
+        ]
+      ],
+      "notes": "1.66 MB uv.lock, 393 pkgs, 15 overlapping pairwise extra conflicts across 7 extras + 2 CUDA indexes"
+    },
+    {
+      "name": "xberg",
+      "url": "https://github.com/xberg-io/xberg.git",
+      "commit": "0b30624b8d07f01783bcd22f0f4dee471073aaee",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:smoke_variants_test",
+          "--@xberg_bench_variants//_variants=group_bench-paddleocr-python",
+          "--test_env=EXPECT=bench-paddleocr-python",
+          "--test_env=EXPECT_NUMPY=2.3."
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@xberg_bench_variants//_variants=group_bench-rapidocr",
+          "--test_env=EXPECT=bench-rapidocr",
+          "--test_env=EXPECT_NUMPY=2.5."
+        ]
+      ],
+      "notes": "1.94 MB uv.lock, 327 pkgs, 2 workspace members, 7-way package+group conflict on xberg-dev (9 forked pkgs incl. 3-way numpy)"
+    },
+    {
+      "name": "warp",
+      "url": "https://github.com/NVIDIA/warp.git",
+      "commit": "485eeefc30c49e8aca92fee09c4e079bf5264d67",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:smoke_variants_test",
+          "--@warp_variants//_variants=extra_torch-cu12",
+          "--test_env=EXPECT=torch-cu12"
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@warp_variants//_variants=extra_torch-cu13,group_tests-cu13",
+          "--test_env=EXPECT=torch-cu13+tests-cu13"
+        ]
+      ],
+      "notes": "656 KB uv.lock, 134 pkgs, 15 forked pkgs, 3 overlapping mixed extra+group conflicts + 2 CUDA indexes"
+    },
+    {
+      "name": "datamodel-code-generator",
+      "url": "https://github.com/koxudaxi/datamodel-code-generator.git",
+      "commit": "a1f10b77e104e117cbf4f59442f2f0406f877366",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:dcg_variants_switch_test",
+          "--@dcg_variants//_variants=group_black22,group_isort6",
+          "--test_env=EXPECT_BLACK=22.",
+          "--test_env=EXPECT_ISORT=6."
+        ],
+        [
+          "//:dcg_variants_switch_test",
+          "--@dcg_variants//_variants=group_black24,group_isort7",
+          "--test_env=EXPECT_BLACK=24.",
+          "--test_env=EXPECT_ISORT=7."
+        ],
+        [
+          "//:dcg_variants_switch_test",
+          "--@dcg_variants//_variants=group_dev",
+          "--test_env=EXPECT_BLACK=26.",
+          "--test_env=EXPECT_ISORT=8."
+        ]
+      ],
+      "notes": "685 KB uv.lock, 161 pkgs, overlapping 4-way + 5-way group version matrix sharing dev (black 22/24/26 x isort 6/7/8) + stale conflict entries isort5/isort8"
+    },
+    {
+      "name": "django-polymorphic",
+      "url": "https://github.com/django-commons/django-polymorphic.git",
+      "commit": "81b819cf3e722b634ce3c272ab4b7585bd466d75",
+      "format": "uv",
+      "python": "3.12",
+      "status": "passing",
+      "extra_tests": [
+        [
+          "//:dp_variants_switch_test",
+          "--@dp_variants//_variants=group_dj52,group_psycopg3",
+          "--test_env=EXPECT_DJANGO=5.2."
+        ],
+        [
+          "//:dp_variants_switch_test",
+          "--@dp_variants//_variants=group_dj61,group_psycopg3",
+          "--test_env=EXPECT_DJANGO=6.1."
+        ]
+      ],
+      "notes": "495 KB uv.lock, 131 pkgs, 3 independent orthogonal 2-way group conflict axes (dj52/dj61 x mysqlclient14/2x x psycopg2/3)"
     }
   ]
 }

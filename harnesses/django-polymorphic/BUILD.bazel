@@ -1,0 +1,27 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@dp_dj52_pg3//:requirements.bzl", dj52_reqs = "all_requirements")
+load("@dp_dj61_pg3//:requirements.bzl", dj61_reqs = "all_requirements")
+
+py_test(
+    name = "dp_dj52_pg3_test",
+    srcs = ["check_django.py"],
+    main = "check_django.py",
+    env = {"EXPECT_DJANGO": "5.2."},
+    deps = dj52_reqs,
+)
+
+py_test(
+    name = "dp_dj61_pg3_test",
+    srcs = ["check_django.py"],
+    main = "check_django.py",
+    env = {"EXPECT_DJANGO": "6.1."},
+    deps = dj61_reqs,
+)
+
+py_test(
+    name = "dp_variants_switch_test",
+    tags = ["manual"],
+    srcs = ["check_django.py"],
+    main = "check_django.py",
+    deps = ["@dp_variants//django"],
+)

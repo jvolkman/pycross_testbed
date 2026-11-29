@@ -1,0 +1,52 @@
+module(name = "warp_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "e9895216738ec08a60a4671c26f557f49486d7c7",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+uv.workspace(
+    name = "warp",
+    lock_file = "//:uv.lock",
+)
+uv.repo(
+    name = "warp_core",
+    dependency_groups = ["default"],
+    projects = ["warp-lang"],
+    workspace = "warp",
+)
+uv.repo(
+    name = "warp_docs",
+    dependency_groups = ["default", "optional:docs"],
+    projects = ["warp-lang"],
+    workspace = "warp",
+)
+uv.repo(
+    name = "warp_variants",
+    dependency_groups = [
+        "default",
+        "optional:torch-cu12",
+        "optional:torch-cu13",
+        "optional:cutile",
+        "group:tests-cu13",
+    ],
+    projects = ["warp-lang"],
+    workspace = "warp",
+)
+use_repo(uv, "warp_core", "warp_docs", "warp_variants")

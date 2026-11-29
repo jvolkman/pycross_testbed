@@ -1,0 +1,28 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@verl_math//:requirements.bzl", math_reqs = "all_requirements")
+load("@verl_cpu//:requirements.bzl", cpu_reqs = "all_requirements")
+
+py_test(
+    name = "all_deps_verl_math_test",
+    srcs = ["smoke_math_test.py"],
+    main = "smoke_math_test.py",
+    deps = math_reqs,
+)
+
+py_test(
+    name = "all_deps_verl_cpu_test",
+    srcs = ["smoke_cpu_test.py"],
+    main = "smoke_cpu_test.py",
+    deps = cpu_reqs,
+)
+
+py_test(
+    name = "smoke_variants_test",
+    tags = ["manual"],
+    srcs = ["smoke_variants_test.py"],
+    main = "smoke_variants_test.py",
+    deps = [
+        "@verl_variants//numpy",
+        "@verl_variants//torch",
+    ],
+)

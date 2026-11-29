@@ -1,0 +1,33 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@xberg_core//:requirements.bzl", core_reqs = "all_requirements")
+load("@xberg_bench_markitdown//:requirements.bzl", markitdown_reqs = "all_requirements")
+load("@xberg_bench_pymupdf4llm//:requirements.bzl", pymupdf_reqs = "all_requirements")
+
+py_test(
+    name = "all_deps_xberg_core_test",
+    srcs = ["smoke_core_test.py"],
+    main = "smoke_core_test.py",
+    deps = core_reqs,
+)
+
+py_test(
+    name = "all_deps_xberg_markitdown_test",
+    srcs = ["smoke_bench_test.py"],
+    main = "smoke_bench_test.py",
+    deps = markitdown_reqs,
+)
+
+py_test(
+    name = "all_deps_xberg_pymupdf_test",
+    srcs = ["smoke_bench_test.py"],
+    main = "smoke_bench_test.py",
+    deps = pymupdf_reqs,
+)
+
+py_test(
+    name = "smoke_variants_test",
+    tags = ["manual"],
+    srcs = ["smoke_variants_test.py"],
+    main = "smoke_variants_test.py",
+    deps = ["@xberg_bench_variants//numpy"],
+)

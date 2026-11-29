@@ -1,0 +1,55 @@
+module(name = "art_testbed")
+
+bazel_dep(name = "rules_pycross", version = "0.0.0")
+bazel_dep(name = "rules_python", version = "2.0.0")
+bazel_dep(name = "llvm", version = "0.8.24")
+bazel_dep(name = "platforms", version = "1.1.0")
+
+git_override(
+    module_name = "rules_pycross",
+    commit = "e9895216738ec08a60a4671c26f557f49486d7c7",
+    remote = "https://github.com/jvolkman/rules_pycross.git",
+)
+
+register_toolchains("@llvm//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12.0",
+)
+use_repo(python, "python_versions")
+
+uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
+uv.workspace(
+    name = "art",
+    lock_file = "//:uv.lock",
+)
+uv.repo(
+    name = "art_core",
+    dependency_groups = ["default"],
+    projects = ["openpipe-art"],
+    workspace = "art",
+)
+uv.repo(
+    name = "art_tinker",
+    dependency_groups = ["default", "optional:tinker"],
+    projects = ["openpipe-art"],
+    workspace = "art",
+)
+uv.repo(
+    name = "art_variants",
+    dependency_groups = [
+        "default",
+        "optional:backend",
+        "optional:megatron",
+        "optional:tinker",
+        "optional:distributed",
+        "optional:distributed-cu130",
+        "optional:backend-cu130",
+        "optional:megatron-cu130",
+    ],
+    projects = ["openpipe-art"],
+    workspace = "art",
+)
+use_repo(uv, "art_core", "art_tinker", "art_variants")

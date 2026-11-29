@@ -1,0 +1,22 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@docling_cpu//:requirements.bzl", cpu_reqs = "all_requirements")
+
+py_test(
+    name = "all_deps_docling_cpu_test",
+    srcs = ["smoke_cpu_test.py"],
+    main = "smoke_cpu_test.py",
+    deps = cpu_reqs,
+)
+
+py_test(
+    name = "smoke_variants_test",
+    tags = ["manual"],
+    srcs = ["smoke_variants_test.py"],
+    main = "smoke_variants_test.py",
+    deps = [
+        "@docling_variants//fastapi",
+        "@docling_variants//pydantic",
+        "@docling_variants//httpx",
+        "@docling_variants//docling_core",
+    ],
+)
