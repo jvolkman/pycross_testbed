@@ -20,7 +20,7 @@
           "--test_env=EXPECT_OPENAI=2.54.0"
         ]
       ],
-      "notes": "1,009 pkgs, 143 members, 16 google.* hybrid namespaces, live openai 3.46.0 <-> 2.54.0 variant switch, 15/18 sdist-only pkgs built (3 need system krb5/openldap headers), 40 upstream pytest tests"
+      "notes": "1,009 pkgs, 143 members, 13 google.* namespaces + googleapiclient/grpc/proto, live openai 3.46.0 <-> 2.54.0 variant switch, 15/18 sdist-only pkgs built (3 need system krb5/openldap headers), 40 upstream pytest tests"
     },
     {
       "name": "marin",
@@ -57,16 +57,18 @@
           "//:smoke_variants_switch_test",
           "--@posthog_variants//_variants=group_sentiment",
           "--test_env=EXPECT=sentiment",
-          "--test_env=EXPECT_TORCH_CPU=0"
+          "--test_env=EXPECT_TORCH_CPU=0",
+          "--test_env=EXPECT_ONNX=0"
         ],
         [
           "//:smoke_variants_switch_test",
           "--@posthog_variants//_variants=group_inbox-ranking",
           "--test_env=EXPECT=inbox-ranking",
-          "--test_env=EXPECT_TORCH_CPU=1"
+          "--test_env=EXPECT_TORCH_CPU=1",
+          "--test_env=EXPECT_ONNX=1"
         ]
       ],
-      "notes": "Python 3.14 end-to-end, 627 pkgs, 457-dist core venv, 4/5 sdists built (incl. git+https:// infi.clickhouse_orm), live torch +cu128 <-> +cpu switch across group_sentiment / group_inbox-ranking"
+      "notes": "Python 3.14 end-to-end, 627 pkgs, 457-dist core venv, 4/5 sdists built (incl. git+https:// infi.clickhouse_orm), live torch +cu128 <-> +cpu & onnx absent <-> present switch across group_sentiment / group_inbox-ranking"
     },
     {
       "name": "pydantic-ai",
@@ -117,7 +119,7 @@
           "to": "standalone_pylock/pylock.toml"
         }
       ],
-      "notes": "PEP 751 pylock.toml (85 pkgs, 1 win32-only sdist atomicwrites); tests default isolation (19 dists) and group:dev (83 dists) on both sibling pyproject.toml and standalone pylock.toml"
+      "notes": "PEP 751 pylock.toml (85 pkgs, 1 win32-only sdist atomicwrites); tests exact 8-dist default isolation and group:dev (83 dists) on both sibling pyproject.toml and standalone pylock.toml"
     },
     {
       "name": "lerobot",
@@ -135,7 +137,7 @@
       "format": "uv",
       "python": "3.14",
       "status": "passing",
-      "notes": "479 pkgs, 4 members (core/proxy/all), underscore extra (optional:extra_proxy), C++ sdist ml_dtypes built on Py 3.14, root-editable cycle (semantic-router -> litellm, <3.14) parsed"
+      "notes": "479 pkgs, 4 members (litellm/litellm-enterprise/litellm-proxy/litellm-proxy-extras), underscore extra (optional:extra_proxy -> redisvl), C++ sdist ml_dtypes built & imported on Py 3.14, root-editable cycle (semantic-router -> litellm, <3.14) parsed"
     },
     {
       "name": "poetry",
@@ -157,15 +159,23 @@
         [
           "//:smoke_variants_test",
           "--@docling_variants//_variants=group_cpu",
-          "--test_env=EXPECT=cpu"
+          "--test_env=EXPECT=cpu",
+          "--test_env=EXPECT_TORCH=2.15.0+cpu"
         ],
         [
           "//:smoke_variants_test",
           "--@docling_variants//_variants=group_pypi",
-          "--test_env=EXPECT=pypi"
+          "--test_env=EXPECT=pypi",
+          "--test_env=EXPECT_TORCH=2.15.0+cu132"
+        ],
+        [
+          "//:smoke_variants_test",
+          "--@docling_variants//_variants=group_cu128",
+          "--test_env=EXPECT=cu128",
+          "--test_env=EXPECT_TORCH=2.11.0+cu128"
         ]
       ],
-      "notes": "5.76 MB uv.lock, 452 pkgs, 69 forked pkgs, 7-way group conflict across 7 PyTorch indexes (pypi/cpu/cu126/cu128/cu130/rocm/rocm72)"
+      "notes": "5.76 MB uv.lock, 452 pkgs, 69 forked pkgs, 7-way group conflict across PyPI + 6 PyTorch indexes (pypi/cpu/cu126/cu128/cu130/rocm/rocm72); live 3-way torch switch (2.15.0+cpu / 2.15.0+cu132 / 2.11.0+cu128)"
     },
     {
       "name": "verl",
@@ -179,14 +189,14 @@
           "//:smoke_variants_test",
           "--@verl_variants//_variants=extra_cpu",
           "--test_env=EXPECT=cpu",
-          "--test_env=EXPECT_TORCH=+cpu",
+          "--test_env=EXPECT_TORCH=2.13.0+cpu",
           "--test_env=EXPECT_FASTAPI=0.137."
         ],
         [
           "//:smoke_variants_test",
           "--@verl_variants//_variants=extra_native-cu130torch213",
           "--test_env=EXPECT=cu130torch213",
-          "--test_env=EXPECT_TORCH=+cu130",
+          "--test_env=EXPECT_TORCH=2.13.0+cu130",
           "--test_env=EXPECT_FASTAPI=absent"
         ],
         [
@@ -266,13 +276,15 @@
           "//:smoke_variants_test",
           "--@warp_variants//_variants=extra_torch-cu12",
           "--test_env=EXPECT=torch-cu12",
-          "--test_env=EXPECT_TORCH=+cu126"
+          "--test_env=EXPECT_TORCH=+cu126",
+          "--test_env=EXPECT_RMM=absent"
         ],
         [
           "//:smoke_variants_test",
           "--@warp_variants//_variants=extra_torch-cu13,group_tests-cu13",
           "--test_env=EXPECT=torch-cu13+tests-cu13",
-          "--test_env=EXPECT_TORCH=+cu130"
+          "--test_env=EXPECT_TORCH=+cu130",
+          "--test_env=EXPECT_RMM=present"
         ]
       ],
       "notes": "656 KB uv.lock, 134 pkgs, 15 forked pkgs, 3 overlapping mixed extra+group conflicts + 2 CUDA indexes"
@@ -383,7 +395,7 @@
       "format": "pdm",
       "python": "3.12",
       "status": "passing",
-      "notes": "PDM 4.5.0 (230 KB, 153 pkgs, 2 groups, subdirectory lockfile, inherit_metadata); 44-dist default & 143-dist dev venvs verifying split extras fsspec[http] & mkdocstrings[python] (excludes standardwebhooks sdist lacking locked setuptools)"
+      "notes": "PDM 4.5.0 (230 KB, 153 pkgs, 2 groups, subdirectory lockfile, inherit_metadata); 44-dist default & 143-dist dev venvs + isolated mkdocstrings[python] split-extra test (excludes standardwebhooks sdist lacking locked setuptools)"
     },
     {
       "name": "fish-diffusion",
@@ -392,7 +404,7 @@
       "format": "pdm",
       "python": "3.10",
       "status": "passing",
-      "notes": "PDM 4.3 (268 KB, 251 pkgs, 3 groups, cross_platform + static_urls=false, fsspec[http] split extra); 206-dist default & 248-dist dev+docs venvs, 16 sdists built (incl. C++ pyworld, deepspeed, and fonttools via build_mode=always) + pysoundfile install_exclude_globs"
+      "notes": "PDM 4.3 (268 KB, 251 pkgs, 3 groups, cross_platform + static_urls=false); 206-dist default & 248-dist dev+docs venvs, 16 sdists built (incl. C++ pyworld, deepspeed, and fonttools via build_mode=always) + pysoundfile install_exclude_globs"
     }
   ]
 }

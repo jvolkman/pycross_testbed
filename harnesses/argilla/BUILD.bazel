@@ -23,3 +23,12 @@ py_test(
     env = {"EXPECT_DEV": "1"},
     deps = [r for r in (dev_reqs + dev_testonly_reqs) if not any([r.endswith(s) for s in _SKIP])],
 )
+
+# Isolated test proving PDM split extra mkdocstrings[python] pulls in
+# mkdocstrings-python on its own.
+py_test(
+    name = "mkdocstrings_python_extra_test",
+    srcs = ["mkdocstrings_python_test.py"],
+    main = "mkdocstrings_python_test.py",
+    deps = ["@argilla_dev//mkdocstrings:[python]"],
+)

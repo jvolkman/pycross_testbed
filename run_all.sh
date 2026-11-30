@@ -73,7 +73,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 python3 - "$SCRIPT_DIR" "$INCLUDE_ALL" "$PYCROSS_PATH" "$NOCACHE" "$NO_SETUP" "${SELECTED[@]}" <<'PY'
-import json, pathlib, subprocess, sys, time
+import json, pathlib, subprocess, sys, tempfile, time
 
 root = pathlib.Path(sys.argv[1])
 include_all = sys.argv[2] == "1"
@@ -110,6 +110,42 @@ if pycross_path:
 if nocache:
     extra_flags.append("--nocache_test_results")
 
+
+def check_bep(bep_path: pathlib.Path) -> tuple[bool, str]:
+    """Verify BEP events: >=1 passed test, 0 non-passing tests, 0 skipped targets."""
+    if not bep_path.exists():
+        return False, "missing BEP JSON output"
+    passed = 0
+    bad_tests = []
+    skipped_targets = []
+    for line in bep_path.read_text().splitlines():
+        if not line.strip():
+            continue
+        ev = json.loads(line)
+        if "testSummary" in ev:
+            label = ev.get("id", {}).get("testSummary", {}).get("label", "<unknown>")
+            status = ev["testSummary"].get("overallStatus", "")
+            if status == "PASSED":
+                passed += 1
+            else:
+                bad_tests.append(f"{label}={status}")
+        if "aborted" in ev and ev["aborted"].get("reason") == "SKIPPED":
+            tid = ev.get("id", {})
+            label = (
+                tid.get("targetCompleted", {}).get("label")
+                or tid.get("targetConfigured", {}).get("label")
+                or str(tid)
+            )
+            skipped_targets.append(label)
+    if skipped_targets:
+        return False, f"skipped target(s): {', '.join(skipped_targets)}"
+    if bad_tests:
+        return False, f"non-passing test(s): {', '.join(bad_tests)}"
+    if passed == 0:
+        return False, "0 tests ran"
+    return True, f"{passed} passed"
+
+
 results = []
 failures = 0
 
@@ -124,27 +160,46 @@ for r in targets:
     print("=" * 64, flush=True)
 
     t0 = time.monotonic()
-    ok = True
-    cmds = [["bazel", "test", "--config=venvs", *extra_flags, "//..."]]
-    for extra in r.get("extra_tests", []):
-        cmds.append(["bazel", "test", "--config=venvs", *extra_flags, *extra])
+    cmds = [
+        ("base", ["bazel", "test", "--config=venvs", "--config=fail_exec", *extra_flags, "//..."]),
+    ]
+    for i, extra in enumerate(r.get("extra_tests", []), 1):
+        cmds.append((
+            f"extra[{i}]",
+            ["bazel", "test", "--config=venvs", "--config=fail_exec", *extra_flags, *extra],
+        ))
 
-    for cmd in cmds:
-        proc = subprocess.run(cmd, cwd=checkout_dir)
-        if proc.returncode != 0:
-            ok = False
-            break
+    failed_legs = []
+    total_passed = 0
+    for leg, cmd in cmds:
+        with tempfile.NamedTemporaryFile(suffix=".bep.json", delete=False) as tf:
+            bep_path = pathlib.Path(tf.name)
+        try:
+            full_cmd = [*cmd[:2], f"--build_event_json_file={bep_path}", *cmd[2:]]
+            proc = subprocess.run(full_cmd, cwd=checkout_dir)
+            bep_ok, bep_msg = check_bep(bep_path)
+            if proc.returncode != 0:
+                failed_legs.append(f"{leg} (rc={proc.returncode})")
+            elif not bep_ok:
+                print(f"ERROR [{name} {leg}]: {bep_msg}", file=sys.stderr, flush=True)
+                failed_legs.append(f"{leg} ({bep_msg})")
+            else:
+                total_passed += int(bep_msg.split()[0])
+        finally:
+            bep_path.unlink(missing_ok=True)
 
     elapsed = int(round(time.monotonic() - t0))
+    ok = not failed_legs
     status = "PASS" if ok else "FAIL"
+    detail = f"{total_passed} tests" if ok else "; ".join(failed_legs)
     if not ok:
         failures += 1
-    results.append((status, name, elapsed))
+    results.append((status, name, elapsed, detail))
 
 print("")
 print("=" * 20 + " Testbed Summary " + "=" * 20)
-for status, name, elapsed in results:
-    print(f"  {status:4s} | {name:14s} | {elapsed}s")
+for status, name, elapsed, detail in results:
+    print(f"  {status:4s} | {name:24s} | {elapsed:4d}s | {detail}")
 print("=" * 57)
 print(f"Total: {len(results)} | Failed: {failures}")
 sys.exit(1 if failures else 0)

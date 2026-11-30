@@ -1,2 +1,6 @@
+import importlib.metadata as md
 import docutils, numpy, sphinx
-print(f"warp docs OK: sphinx={sphinx.__version__}, docutils={docutils.__version__}")
+
+dists = list(md.distributions())
+print(f"warp docs OK: sphinx={sphinx.__version__}, docutils={docutils.__version__}, dists={len(dists)}")
+assert len(dists) >= 35

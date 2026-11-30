@@ -6,7 +6,7 @@ py_test(
     name = "dp_dj52_pg3_test",
     srcs = ["check_django.py"],
     main = "check_django.py",
-    env = {"EXPECT_DJANGO": "5.2."},
+    env = {"EXPECT_DJANGO": "5.2.", "EXPECT_PSYCOPG": "present"},
     deps = dj52_reqs,
 )
 
@@ -14,7 +14,7 @@ py_test(
     name = "dp_dj61_pg3_test",
     srcs = ["check_django.py"],
     main = "check_django.py",
-    env = {"EXPECT_DJANGO": "6.1."},
+    env = {"EXPECT_DJANGO": "6.1.", "EXPECT_PSYCOPG": "present"},
     deps = dj61_reqs,
 )
 

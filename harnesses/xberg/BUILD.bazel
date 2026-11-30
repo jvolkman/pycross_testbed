@@ -14,6 +14,7 @@ py_test(
     name = "all_deps_xberg_markitdown_test",
     srcs = ["smoke_bench_test.py"],
     main = "smoke_bench_test.py",
+    env = {"EXPECT_MODULE": "markitdown"},
     deps = markitdown_reqs,
 )
 
@@ -21,6 +22,7 @@ py_test(
     name = "all_deps_xberg_pymupdf_test",
     srcs = ["smoke_bench_test.py"],
     main = "smoke_bench_test.py",
+    env = {"EXPECT_MODULE": "pymupdf4llm"},
     deps = pymupdf_reqs,
 )
 

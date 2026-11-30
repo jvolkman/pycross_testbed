@@ -69,7 +69,7 @@ repos_by_name = {r["name"]: r for r in manifest["repos"]}
 
 if list_only:
     for r in manifest["repos"]:
-        print(f"{r['name']:14s} [{r['status']:7s}] {r['format']:6s} py{r['python']} {r['url']} @ {r['commit'][:10]}")
+        print(f"{r['name']:24s} [{r['status']:7s}] {r['format']:6s} py{r['python']} {r['url']} @ {r['commit'][:10]}")
     sys.exit(0)
 
 if selected:
@@ -83,9 +83,34 @@ else:
 checkouts = root / "checkouts"
 harnesses = root / "harnesses"
 checkouts.mkdir(exist_ok=True)
+OVERLAY_MANIFEST = ".pycross_testbed_overlay"
+
 
 def run(cmd, cwd=None):
     subprocess.run(cmd, cwd=cwd, check=True)
+
+
+def clean_stale_overlays(checkout_dir: pathlib.Path, new_relpaths: set[str]) -> int:
+    manifest_file = checkout_dir / OVERLAY_MANIFEST
+    if not manifest_file.is_file():
+        return 0
+    old_relpaths = {line.strip() for line in manifest_file.read_text().splitlines() if line.strip()}
+    removed = 0
+    for rel in sorted(old_relpaths - new_relpaths):
+        p = checkout_dir / rel
+        if p.is_file() or p.is_symlink():
+            p.unlink()
+            removed += 1
+            # Prune empty parent directories created only for stale overlays.
+            parent = p.parent
+            while parent != checkout_dir and parent.is_dir():
+                try:
+                    parent.rmdir()
+                except OSError:
+                    break
+                parent = parent.parent
+    return removed
+
 
 for r in targets:
     name = r["name"]
@@ -110,13 +135,15 @@ for r in targets:
                 print(f"[{name}] syncing checkout to {commit[:10]}...")
                 run(["git", "fetch", "--depth", "1", "origin", commit], cwd=checkout_dir)
                 run(["git", "checkout", "-q", "--force", "FETCH_HEAD"], cwd=checkout_dir)
+                run(["git", "clean", "-fdx", "-q"], cwd=checkout_dir)
             else:
                 print(f"[{name}] checkout already at {commit[:10]}")
     else:
         if not checkout_dir.is_dir():
             sys.exit(f"error: checkout missing for '{name}' (run ./setup.sh {name} first)")
 
-    # Overlay harness files
+    # Overlay harness files and track overlaid paths to prune stale ones later.
+    overlaid: set[str] = set()
     count = 0
     for src in sorted(harness_dir.rglob("*")):
         if not src.is_file():
@@ -125,6 +152,7 @@ for r in targets:
         dst = checkout_dir / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+        overlaid.add(rel.as_posix())
         count += 1
 
     # Apply any intra-repo copies declared in manifest.json
@@ -133,6 +161,13 @@ for r in targets:
         dst = checkout_dir / cp["to"]
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+        overlaid.add(pathlib.Path(cp["to"]).as_posix())
 
-    print(f"[{name}] overlaid {count} harness file(s)")
+    removed = clean_stale_overlays(checkout_dir, overlaid)
+    (checkout_dir / OVERLAY_MANIFEST).write_text("\n".join(sorted(overlaid)) + "\n")
+
+    msg = f"[{name}] overlaid {count} harness file(s)"
+    if removed:
+        msg += f" (removed {removed} stale)"
+    print(msg)
 PY

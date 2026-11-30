@@ -11,6 +11,7 @@ py_test(
     size = "large",
     srcs = ["smoke_test.py"],
     main = "smoke_test.py",
+    env = {"EXPECT_DEV": "0"},
     deps = [r for r in main_reqs if not any([r.endswith(s) for s in _SKIP])],
 )
 
@@ -19,5 +20,6 @@ py_test(
     size = "large",
     srcs = ["smoke_test.py"],
     main = "smoke_test.py",
+    env = {"EXPECT_DEV": "1"},
     deps = [r for r in (dev_reqs + dev_testonly_reqs) if not any([r.endswith(s) for s in _SKIP])],
 )

@@ -1,10 +1,12 @@
+import importlib.metadata as md
 import os
 import docling_core, fastapi, httpx, pydantic, torch
 
-expect = os.environ.get("EXPECT", "default")
-print(f"docling-serve variants ({expect}) OK: torch={torch.__version__}, fastapi={fastapi.__version__}, pydantic={pydantic.__version__}")
-if expect == "cpu":
-    assert "+cpu" in torch.__version__, f"expected CPU torch, got {torch.__version__}"
-elif expect == "pypi":
-    assert "+cpu" not in torch.__version__, f"expected non-CPU PyPI torch, got {torch.__version__}"
-    assert torch.__version__.startswith("2.15."), f"expected PyPI torch 2.15.*, got {torch.__version__}"
+expect = os.environ["EXPECT"]
+exp_torch = os.environ["EXPECT_TORCH"]
+print(
+    f"docling-serve variants ({expect}) OK: torch={torch.__version__}, "
+    f"torch_md={md.version('torch')}, fastapi={fastapi.__version__}, "
+    f"pydantic={pydantic.__version__}"
+)
+assert torch.__version__ == exp_torch, f"expected torch=={exp_torch!r}, got {torch.__version__!r}"

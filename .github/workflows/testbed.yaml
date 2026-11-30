@@ -47,6 +47,17 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
+      - name: Free disk space for CUDA wheel downloads
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
       - uses: actions/checkout@v4
 
       - name: Checkout rules_pycross (${{ inputs.rules_pycross_ref }})
@@ -57,5 +68,7 @@ jobs:
           path: _rules_pycross
 
       - name: Run ${{ matrix.repo }} testbed
+        env:
+          REPO: ${{ matrix.repo }}
         run: |
-          ./run_all.sh --pycross "$GITHUB_WORKSPACE/_rules_pycross" "${{ matrix.repo }}"
+          ./run_all.sh --pycross "$GITHUB_WORKSPACE/_rules_pycross" "$REPO"

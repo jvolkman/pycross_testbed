@@ -31,7 +31,7 @@ py_test(
     name = "smoke_graph_test",
     srcs = ["smoke_graph_test.py"],
     main = "smoke_graph_test.py",
-    deps = graph_reqs,
+    deps = [":pydantic_graph_lib"] + graph_reqs,
 )
 
 py_test(

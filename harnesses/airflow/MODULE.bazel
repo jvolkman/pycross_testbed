@@ -16,7 +16,7 @@ use_repo(python, "python_versions")
 
 uv = use_extension("@rules_pycross//pycross/extensions:uv.bzl", "uv")
 
-# Workspace 1: root Apache Airflow monorepo (143 members, 1,006 pkgs, 3.17 MB lockfile)
+# Workspace 1: root Apache Airflow monorepo (143 members, 1,009 pkgs, 3.17 MB lockfile)
 uv.workspace(
     name = "airflow",
     lock_file = "//:uv.lock",
