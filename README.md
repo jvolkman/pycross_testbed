@@ -38,9 +38,9 @@ bazel test --config=venvs //...
 
 ## Catalog of Testbed Repositories (22 / 22 Passing)
 
-Baseline verified against `rules_pycross` `main` @ `669150a` (2026-11-29). Exact pinned commits and variant-switch test invocations live in [`manifest.json`](manifest.json). Every variant-switch test below resolves a distinct Bazel dependency graph per flag combination and asserts the switched package version or presence at runtime.
+Baseline verified against `rules_pycross` `v2.3.0` (BCR, 2026-11-30). Exact pinned commits and variant-switch test invocations live in [`manifest.json`](manifest.json). Every variant-switch test below resolves a distinct Bazel dependency graph per flag combination and asserts the switched package version or presence at runtime.
 
-| Repo | Upstream & Commit | Lockfile Format & Scale | Py | Key Features Exercised | Baseline (`669150a`) |
+| Repo | Upstream & Commit | Lockfile Format & Scale | Py | Key Features Exercised | Baseline (`v2.3.0`) |
 |---|---|---|---:|---|---|
 | [`docling-serve`](harnesses/docling-serve/) | [docling-project/docling-serve](https://github.com/docling-project/docling-serve) @ `0917fbe2f0` | `uv.lock` (**5.76 MB**, 452 pkgs, 69 forked pkgs, 7 PyTorch indexes) | **3.14** | **7-way `group` conflict** across 7 custom indexes; 246-dist `torch+cpu` venv + live `torch` switch (`2.15.0+cpu` under `group_cpu` ↔ `2.15.0+cu132` under `group_pypi`) | **PASS** (1 + 2 switches) |
 | [`verl`](harnesses/verl/) | [verl-project/verl](https://github.com/verl-project/verl) @ `22a8903ae6` | `uv.lock` (**3.24 MB**, 392 pkgs, 30 forked pkgs incl. same-version multi-source forks, 4 indexes) | 3.12 | **6 overlapping 2-way + 3-way `extra` conflicts**, C++ sdist `megatron-core` compiled + repaired via `repairwheel`, `antlr4`/`pylatexenc` sdists, live 3-way `torch` + `fastapi` switch (`2.13.0+cpu` / `2.13.0+cu130` / `2.14.0+cu130`) | **PASS** (2 + 3 switches) |

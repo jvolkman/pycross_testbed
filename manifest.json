@@ -1,5 +1,5 @@
 {
-  "rules_pycross_baseline": "669150a5fba85e42d7237d1eae4c36c3dc4d152e",
+  "rules_pycross_baseline": "2.3.0",
   "repos": [
     {
       "name": "airflow",
