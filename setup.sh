@@ -155,6 +155,19 @@ for r in targets:
         overlaid.add(rel.as_posix())
         count += 1
 
+    # Overlay shared parity helpers into checkouts/<repo>/_parity/ for uv repos.
+    parity_dir = root / "parity"
+    if r.get("format") == "uv" and parity_dir.is_dir():
+        for src in sorted(parity_dir.rglob("*")):
+            if not src.is_file():
+                continue
+            rel = pathlib.Path("_parity") / src.relative_to(parity_dir)
+            dst = checkout_dir / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            overlaid.add(rel.as_posix())
+            count += 1
+
     # Apply any intra-repo copies declared in manifest.json
     for cp in r.get("copies", []):
         src = checkout_dir / cp["from"]

@@ -1,0 +1,185 @@
+{
+  "repos": [
+    {
+      "name": "airflow",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "core", "repo": "airflow_core", "packages": ["apache-airflow-core"]},
+        {"name": "google", "repo": "airflow_google", "packages": ["apache-airflow-providers-google"]},
+        {"name": "amazon", "repo": "airflow_amazon", "packages": ["apache-airflow-providers-amazon"]},
+        {"name": "common-ai-openai", "repo": "airflow_common_ai_openai", "packages": ["apache-airflow-providers-common-ai"], "extras": ["openai"]},
+        {"name": "common-ai-llamaindex", "repo": "airflow_common_ai_llamaindex", "packages": ["apache-airflow-providers-common-ai"], "extras": ["llamaindex"]},
+        {"name": "variants-openai", "repo": "airflow_common_ai_variants", "flags": ["--@airflow_common_ai_variants//_variants=extra_openai"], "packages": ["apache-airflow-providers-common-ai"], "extras": ["openai"]},
+        {"name": "variants-llamaindex", "repo": "airflow_common_ai_variants", "flags": ["--@airflow_common_ai_variants//_variants=extra_llamaindex"], "packages": ["apache-airflow-providers-common-ai"], "extras": ["llamaindex"]},
+        {"name": "all", "repo": "airflow_all", "all_packages": true, "extras": ["apache-atlas", "google", "pyspark"]},
+        {"name": "breeze", "repo": "breeze", "project_dir": "dev/breeze"}
+      ]
+    },
+    {
+      "name": "marin",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.13"],
+      "scenarios": [
+        {"name": "iris-default", "repo": "marin_iris_test", "packages": ["marin-iris"]},
+        {"name": "iris-test", "repo": "marin_iris_test", "include_testonly": true, "packages": ["marin-iris"], "groups": ["test"]},
+        {"name": "skyrl-cpu", "repo": "skyrl_cpu", "project_dir": "vendor/skyrl", "platforms": ["linux_x86_64", "osx_aarch64"], "pythons": ["3.12"], "packages": ["marinskyrl"], "extras": ["cpu"]},
+        {"name": "skyrl-variants-cpu", "repo": "skyrl_variants", "project_dir": "vendor/skyrl", "platforms": ["linux_x86_64", "osx_aarch64"], "pythons": ["3.12"], "flags": ["--@skyrl_variants//_variants=extra_cpu"], "packages": ["marinskyrl"], "extras": ["cpu"]},
+        {"name": "skyrl-variants-cuda", "repo": "skyrl_variants", "project_dir": "vendor/skyrl", "platforms": ["linux_x86_64", "osx_aarch64"], "pythons": ["3.12"], "flags": ["--@skyrl_variants//_variants=extra_cuda"], "packages": ["marinskyrl"], "extras": ["cuda"]}
+      ]
+    },
+    {
+      "name": "posthog",
+      "platforms": ["linux_x86_64", "osx_aarch64"],
+      "pythons": ["3.14"],
+      "scenarios": [
+        {"name": "core", "repo": "posthog_core", "packages": ["posthog"]},
+        {"name": "sentiment", "repo": "posthog_sentiment", "packages": ["posthog"], "groups": ["sentiment"]},
+        {"name": "inbox", "repo": "posthog_inbox", "packages": ["posthog"], "groups": ["inbox-ranking"]},
+        {"name": "variants-sentiment", "repo": "posthog_variants", "flags": ["--@posthog_variants//_variants=group_sentiment"], "packages": ["posthog"], "groups": ["sentiment"]},
+        {"name": "variants-inbox", "repo": "posthog_variants", "flags": ["--@posthog_variants//_variants=group_inbox-ranking"], "packages": ["posthog"], "groups": ["inbox-ranking"]},
+        {"name": "hogli", "repo": "posthog_hogli", "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"], "packages": ["hogli"]},
+        {"name": "dev", "repo": "posthog_dev", "include_testonly": true, "packages": ["posthog"], "groups": ["dev"]}
+      ]
+    },
+    {
+      "name": "pydantic-ai",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "root-default", "repo": "pydantic_ai_root", "packages": ["pydantic-ai"]},
+        {"name": "root-dev", "repo": "pydantic_ai_root", "include_testonly": true, "packages": ["pydantic-ai"], "groups": ["dev", "coverage"]},
+        {"name": "graph", "repo": "pydantic_graph_deps", "packages": ["pydantic-graph"]},
+        {"name": "evals", "repo": "pydantic_evals_deps", "packages": ["pydantic-evals"]},
+        {"name": "all", "repo": "pydantic_ai_all", "all_packages": true}
+      ]
+    },
+    {
+      "name": "crewAI",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.13"],
+      "scenarios": [
+        {"name": "main", "repo": "crewai_main", "packages": ["crewai"]},
+        {"name": "tools", "repo": "crewai_tools", "packages": ["crewai-tools"]},
+        {"name": "all", "repo": "crewai_all", "all_packages": true, "extras": ["xml", "docling", "watson", "composio-core"]}
+      ]
+    },
+    {
+      "name": "lerobot",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.13"],
+      "scenarios": [
+        {"name": "core", "repo": "lerobot_core", "packages": ["lerobot"]},
+        {"name": "ml", "repo": "lerobot_ml", "packages": ["lerobot"], "extras": ["transformers-dep", "lancedb", "lancedb-convert", "dataset"]}
+      ]
+    },
+    {
+      "name": "litellm",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "core", "repo": "litellm_core", "packages": ["litellm"]},
+        {"name": "proxy", "repo": "litellm_proxy", "packages": ["litellm"], "extras": ["proxy", "extra_proxy"]},
+        {"name": "all", "repo": "litellm_all", "all_packages": true}
+      ]
+    },
+    {
+      "name": "docling-serve",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "cpu", "repo": "docling_cpu", "packages": ["docling-serve"], "groups": ["cpu"]},
+        {"name": "variants-cpu", "repo": "docling_variants", "flags": ["--@docling_variants//_variants=group_cpu"], "packages": ["docling-serve"], "groups": ["cpu"]},
+        {"name": "variants-pypi", "repo": "docling_variants", "flags": ["--@docling_variants//_variants=group_pypi"], "packages": ["docling-serve"], "groups": ["pypi"]},
+        {"name": "variants-cu128", "repo": "docling_variants", "flags": ["--@docling_variants//_variants=group_cu128"], "packages": ["docling-serve"], "groups": ["cu128"]}
+      ]
+    },
+    {
+      "name": "verl",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.11", "3.12"],
+      "scenarios": [
+        {"name": "math", "repo": "verl_math", "packages": ["verl"], "extras": ["math"]},
+        {"name": "cpu", "repo": "verl_cpu", "packages": ["verl"], "extras": ["cpu"]},
+        {"name": "variants-cpu", "repo": "verl_variants", "flags": ["--@verl_variants//_variants=extra_cpu"], "packages": ["verl"], "extras": ["cpu"]},
+        {"name": "variants-cu130", "repo": "verl_variants", "flags": ["--@verl_variants//_variants=extra_native-cu130torch213"], "packages": ["verl"], "extras": ["native-cu130torch213"]},
+        {"name": "variants-vllm", "repo": "verl_variants", "flags": ["--@verl_variants//_variants=extra_vllm"], "packages": ["verl"], "extras": ["vllm"]}
+      ]
+    },
+    {
+      "name": "art",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.13"],
+      "scenarios": [
+        {"name": "core", "repo": "art_core", "packages": ["openpipe-art"]},
+        {"name": "tinker", "repo": "art_tinker", "packages": ["openpipe-art"], "extras": ["tinker"]},
+        {"name": "variants-tinker", "repo": "art_variants", "flags": ["--@art_variants//_variants=extra_tinker"], "packages": ["openpipe-art"], "extras": ["tinker"]},
+        {"name": "variants-distributed", "repo": "art_variants", "platforms": ["linux_x86_64", "osx_aarch64"], "flags": ["--@art_variants//_variants=extra_distributed"], "packages": ["openpipe-art"], "extras": ["distributed"]},
+        {"name": "variants-distributed-cu130", "repo": "art_variants", "platforms": ["linux_x86_64", "osx_aarch64"], "flags": ["--@art_variants//_variants=extra_distributed-cu130"], "packages": ["openpipe-art"], "extras": ["distributed-cu130"]}
+      ]
+    },
+    {
+      "name": "xberg",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "dev", "repo": "xberg_dev", "packages": ["xberg-dev"], "groups": ["dev"]},
+        {"name": "bench-markitdown", "repo": "xberg_bench_markitdown", "packages": ["xberg-dev"], "groups": ["bench-markitdown"]},
+        {"name": "bench-pymupdf4llm", "repo": "xberg_bench_pymupdf4llm", "packages": ["xberg-dev"], "groups": ["bench-pymupdf4llm"]},
+        {"name": "variants-paddleocr", "repo": "xberg_bench_variants", "flags": ["--@xberg_bench_variants//_variants=group_bench-paddleocr-python"], "packages": ["xberg-dev"], "groups": ["bench-paddleocr-python"]},
+        {"name": "variants-rapidocr", "repo": "xberg_bench_variants", "flags": ["--@xberg_bench_variants//_variants=group_bench-rapidocr"], "packages": ["xberg-dev"], "groups": ["bench-rapidocr"]}
+      ]
+    },
+    {
+      "name": "warp",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "core", "repo": "warp_core", "packages": ["warp-lang"]},
+        {"name": "docs", "repo": "warp_docs", "packages": ["warp-lang"], "extras": ["docs"]},
+        {"name": "variants-cu12", "repo": "warp_variants", "platforms": ["linux_x86_64", "windows_x86_64"], "flags": ["--@warp_variants//_variants=extra_torch-cu12"], "packages": ["warp-lang"], "extras": ["torch-cu12"]},
+        {"name": "variants-cu13-tests", "repo": "warp_variants", "platforms": ["linux_x86_64", "windows_x86_64"], "flags": ["--@warp_variants//_variants=extra_torch-cu13,group_tests-cu13"], "packages": ["warp-lang"], "extras": ["torch-cu13"], "groups": ["tests-cu13"]}
+      ]
+    },
+    {
+      "name": "datamodel-code-generator",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "black22", "repo": "dcg_black22", "packages": ["datamodel-code-generator"], "groups": ["black22"]},
+        {"name": "black24", "repo": "dcg_black24", "packages": ["datamodel-code-generator"], "groups": ["black24"]},
+        {"name": "blacklatest", "repo": "dcg_blacklatest", "packages": ["datamodel-code-generator"], "groups": ["blacklatest"]},
+        {"name": "isort6", "repo": "dcg_isort6", "packages": ["datamodel-code-generator"], "groups": ["isort6"]},
+        {"name": "isort7", "repo": "dcg_isort7", "packages": ["datamodel-code-generator"], "groups": ["isort7"]},
+        {"name": "dev", "repo": "dcg_dev", "packages": ["datamodel-code-generator"], "groups": ["dev"]},
+        {"name": "variants-black22-isort6", "repo": "dcg_variants", "flags": ["--@dcg_variants//_variants=group_black22,group_isort6"], "packages": ["datamodel-code-generator"], "groups": ["black22", "isort6"]},
+        {"name": "variants-black24-isort7", "repo": "dcg_variants", "flags": ["--@dcg_variants//_variants=group_black24,group_isort7"], "packages": ["datamodel-code-generator"], "groups": ["black24", "isort7"]},
+        {"name": "variants-dev", "repo": "dcg_variants", "flags": ["--@dcg_variants//_variants=group_dev"], "packages": ["datamodel-code-generator"], "groups": ["dev"]}
+      ]
+    },
+    {
+      "name": "django-polymorphic",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "dj52-pg3", "repo": "dp_dj52_pg3", "packages": ["django-polymorphic"], "groups": ["dj52", "psycopg3"]},
+        {"name": "dj61-pg3", "repo": "dp_dj61_pg3", "packages": ["django-polymorphic"], "groups": ["dj61", "psycopg3"]},
+        {"name": "variants-dj52-pg3", "repo": "dp_variants", "flags": ["--@dp_variants//_variants=group_dj52,group_psycopg3"], "packages": ["django-polymorphic"], "groups": ["dj52", "psycopg3"]},
+        {"name": "variants-dj61-pg3", "repo": "dp_variants", "flags": ["--@dp_variants//_variants=group_dj61,group_psycopg3"], "packages": ["django-polymorphic"], "groups": ["dj61", "psycopg3"]},
+        {"name": "variants-dj52-pg2", "repo": "dp_variants", "flags": ["--@dp_variants//_variants=group_dj52,group_psycopg2"], "packages": ["django-polymorphic"], "groups": ["dj52", "psycopg2"]}
+      ]
+    },
+    {
+      "name": "nemo-speech",
+      "platforms": ["linux_x86_64", "osx_aarch64", "windows_x86_64"],
+      "pythons": ["3.12", "3.14"],
+      "scenarios": [
+        {"name": "default", "repo": "nemo_default", "packages": ["nemo-toolkit"]},
+        {"name": "asr", "repo": "nemo_asr", "packages": ["nemo-toolkit"], "extras": ["asr-only"]},
+        {"name": "variants-vllm", "repo": "nemo_variants", "flags": ["--@nemo_variants//_variants=extra_vllm"], "packages": ["nemo-toolkit"], "extras": ["vllm"]},
+        {"name": "variants-cu12", "repo": "nemo_variants", "skip_cells": [["windows_x86_64", "3.14"]], "flags": ["--@nemo_variants//_variants=extra_cu12"], "packages": ["nemo-toolkit"], "extras": ["cu12"]},
+        {"name": "variants-cu13", "repo": "nemo_variants", "flags": ["--@nemo_variants//_variants=extra_cu13"], "packages": ["nemo-toolkit"], "extras": ["cu13"]}
+      ]
+    }
+  ]
+}

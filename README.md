@@ -24,6 +24,9 @@ Requires `git`, `python3`, and `bazel` / `bazelisk` (Bazel `9.3.3` via `.bazelve
 
 # Bypass Bazel's test cache
 ./run_all.sh --nocache airflow
+
+# Run exact uv vs rules_pycross dependency-graph parity across Linux/macOS/Windows x Python versions
+./run_parity.sh --pycross ../rules_pycross
 ```
 
 To run a single testbed directly:
@@ -33,6 +36,38 @@ To run a single testbed directly:
 cd checkouts/airflow
 bazel test --config=venvs //...
 ```
+
+---
+
+## `uv` Dependency-Graph Parity Matrix (15 / 15 Passing, 408 Cells)
+
+In addition to host runtime tests (`./run_all.sh`), `./run_parity.sh` verifies **exact** dependency-graph parity (`name==version` sets and directed dependency edges, modulo Bazel's intra-cycle edge breaking) between `uv` and `rules_pycross` across all **15** `uv.lock` repositories, **3 target platforms** (`linux_x86_64`, `osx_aarch64`, `windows_x86_64`), and **2 Python versions** per repo (`3.11`/`3.12`/`3.13`/`3.14`), including variant-flag switches.
+
+The analysis-only parity harness (`parity/`, `tools/parity.py`, `tools/uvlock.py`, `tools/envs.py`, `parity_manifest.json`) is adapted from [aignas/rules_python_testbed](https://github.com/aignas/rules_python_testbed) (Apache 2.0). For every `(scenario, platform, python)` cell:
+
+1. `tools/uvlock.py` cross-checks `uv export --frozen` against a direct `uv.lock` walk (mismatch flags a `harness-error` rather than a false diff).
+2. `parity/parity.bzl` runs an analysis-only aspect reading `PycrossPackageInfo` / `PycrossUnsupportedWheelInfo` under `--config=fail_exec` — zero wheels are installed and zero sdists are built, so the entire 15-repo / 408-cell matrix finishes in ~4 minutes.
+
+Requires `uv` (`>= 0.10`, or `uvx` on `PATH` so `tools/uvlock.py` can auto-resolve a current `uv`) and the Python `packaging` package.
+
+```bash
+# Run all 15 uv parity repos against a local rules_pycross checkout
+./run_parity.sh --pycross ../rules_pycross
+
+# Filter by repo, scenario, platform, or Python version
+./run_parity.sh --pycross ../rules_pycross --platform windows_x86_64 --python 3.14 nemo-speech
+./run_parity.sh --no-bazel   # validate uv export vs lockfile walker only
+```
+
+### Upstream Platform Exclusions in `parity_manifest.json`
+
+A few upstream lockfiles lock platform-specific wheels that have no distribution for certain OS/Python cells:
+
+- **`marin`**: `core-cpu` and `all` are omitted because `resiliparse==0.17.2` locks plain `http://` URLs without checksums (rejected by Bazel's `rctx.download`) and only ships `cp312` wheels. `iris-default`, `iris-test`, and all `vendor/skyrl` scenarios (`linux_x86_64` / `osx_aarch64`, `py3.12`, matching `vendor/skyrl/uv.lock`) are covered.
+- **`posthog`**: `windows_x86_64` is run on `hogli` only (`chdb-core==26.9.0` and `hoglint==0.2.4` do not publish Windows wheels).
+- **`art`**: `variants-distributed` and `variants-distributed-cu130` omit `windows_x86_64` (`torchmonarch==0.6.0` ships Linux/macOS wheels only).
+- **`warp`**: `variants-cu12` and `variants-cu13-tests` omit `osx_aarch64` (`torch+cu126` / `torch+cu130` ship Linux/Windows wheels only).
+- **`nemo-speech`**: `variants-cu12` skips `(windows_x86_64, 3.14)` (`cuda-python==12.6.2.post1` ships `cp312` wheels only on Windows); `variants-cu12` on `(windows_x86_64, 3.12)` and `variants-cu13` on all 6 `(platform, python)` cells are covered.
 
 ---
 

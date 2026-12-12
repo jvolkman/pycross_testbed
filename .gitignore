@@ -4,3 +4,7 @@
 # Bazel outputs if invoked directly
 /bazel-*
 MODULE.bazel.lock
+
+# Python bytecode from tools/
+__pycache__/
+*.pyc

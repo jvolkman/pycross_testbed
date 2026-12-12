@@ -1,0 +1,67 @@
+name: Parity
+
+on:
+  workflow_dispatch:
+    inputs:
+      rules_pycross_ref:
+        description: "Git ref (branch, tag, or SHA) of jvolkman/rules_pycross to test"
+        required: true
+        default: "main"
+        type: string
+      repos:
+        description: "Space-separated repo names (leave empty for all uv parity repos)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: select
+        shell: python3 {0}
+        env:
+          INPUT_REPOS: ${{ inputs.repos }}
+        run: |
+          import json, os, pathlib
+
+          manifest = json.loads(pathlib.Path("parity_manifest.json").read_text())
+          raw = os.environ.get("INPUT_REPOS", "").strip()
+          names = raw.split() if raw else [r["name"] for r in manifest["repos"]]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"matrix={json.dumps({'repo': names})}\n")
+
+  parity:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout rules_pycross (${{ inputs.rules_pycross_ref }})
+        uses: actions/checkout@v4
+        with:
+          repository: jvolkman/rules_pycross
+          ref: ${{ inputs.rules_pycross_ref }}
+          path: _rules_pycross
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --quiet packaging
+
+      - name: Run ${{ matrix.repo }} parity
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          ./run_parity.sh --pycross "$GITHUB_WORKSPACE/_rules_pycross" "$REPO"
